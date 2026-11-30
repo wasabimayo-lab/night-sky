@@ -1,0 +1,5 @@
+{
+  "name": "wasabimayo-lab",
+  "owner": { "name": "wasabimayo" },
+  "plugins": [{ "name": "night-sky", "source": "./" }]
+}
