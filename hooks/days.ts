@@ -19,13 +19,13 @@ export type Shower = {
 
 // Peak nights of the major showers, as seen from the northern hemisphere.
 export const SHOWERS: readonly Shower[] = [
-  { name: '사분의자리 유성우', month: 1, day: 3, radiant: { x: 1250, y: 70 } },
-  { name: '거문고자리 유성우', month: 4, day: 22, radiant: { x: 300, y: 110 } },
-  { name: '물병자리 에타 유성우', month: 5, day: 6, radiant: { x: 1350, y: 190 } },
-  { name: '페르세우스자리 유성우', month: 8, day: 12, radiant: { x: 260, y: 80 } },
-  { name: '오리온자리 유성우', month: 10, day: 21, radiant: { x: 1380, y: 150 } },
-  { name: '사자자리 유성우', month: 11, day: 17, radiant: { x: 300, y: 150 } },
-  { name: '쌍둥이자리 유성우', month: 12, day: 14, radiant: { x: 1300, y: 100 } },
+  { name: 'Quadrantids', month: 1, day: 3, radiant: { x: 1250, y: 70 } },
+  { name: 'Lyrids', month: 4, day: 22, radiant: { x: 300, y: 110 } },
+  { name: 'Eta Aquariids', month: 5, day: 6, radiant: { x: 1350, y: 190 } },
+  { name: 'Perseids', month: 8, day: 12, radiant: { x: 260, y: 80 } },
+  { name: 'Orionids', month: 10, day: 21, radiant: { x: 1380, y: 150 } },
+  { name: 'Leonids', month: 11, day: 17, radiant: { x: 300, y: 150 } },
+  { name: 'Geminids', month: 12, day: 14, radiant: { x: 1300, y: 100 } },
 ]
 
 // Chilseok's solar dates (month, day), by year.
@@ -71,10 +71,10 @@ export function today(ms: number): Today {
 export function tonightLine(t: Today): string | undefined {
   const parts: string[] = []
   if (t.shower) {
-    parts.push(t.shower.peak ? `오늘 밤은 ${t.shower.name} 극대일입니다` : `${t.shower.name} 기간입니다`)
+    parts.push(t.shower.peak ? `Tonight the ${t.shower.name} are at their peak` : `The ${t.shower.name} are near their peak`)
   }
   if (t.chilseok) {
-    parts.push('오늘은 칠월칠석, 견우와 직녀가 만나는 밤입니다')
+    parts.push('Tonight is Chilseok, the night the Weaver Girl (Vega) and the Cowherd (Altair) meet')
   }
   return parts.length > 0 ? parts.join(' · ') : undefined
 }

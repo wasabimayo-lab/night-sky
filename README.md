@@ -2,86 +2,84 @@
 
 A night-sky theme (a "mod") for the Claude desktop app's Code tab. The chat sits on a charcoal sky with twinkling stars, a faint Milky Way, a mountain ridge and shooting stars. Every task Claude finishes links one more star of a real constellation, drawn from real star positions, magnitudes and spectral colors, and the sky you have built stays with you across chats and restarts.
 
-Claude 데스크톱 앱 Code 탭의 배경을 밤하늘로 바꾸는 테마입니다. 화면의 안내 문구와 명령은 한국어입니다.
+Unofficial: made by an individual, not made or endorsed by Anthropic.
 
-개인이 만든 비공식 모드입니다. Anthropic이 만들거나 보증한 것이 아닙니다. (Unofficial: not made or endorsed by Anthropic.)
+## Install
 
-## 설치
-
-터미널에서 연 Claude Code 세션의 프롬프트에 입력합니다.
+At the prompt of a Claude Code session in a terminal:
 
 ```
 /plugin install night-sky --marketplace wasabimayo-lab/night-sky
 ```
 
-`Add marketplace?`에 `y`로 답하고 범위(user)를 고르면, 별자리 방식을 고르는 화면이 나온 뒤 설치됩니다. 셸에서는 아래 한 줄입니다.
+Answer `y` to `Add marketplace?` and pick a scope (user). From a shell it is one line:
 
 ```
 claude plugin install night-sky --marketplace wasabimayo-lab/night-sky
 ```
 
-데스크톱 앱에서는 입력창 옆의 + → Plugins → Add marketplace에 `wasabimayo-lab/night-sky`를 넣고 Add plugin을 누릅니다. user 범위로 설치하면 데스크톱 앱의 Code 탭에서도 배경이 그려집니다.
+In the desktop app: click + next to the prompt box, then Plugins, Add marketplace with `wasabimayo-lab/night-sky`, then Add plugin. Installed at the user scope, the sky is drawn in the desktop app's Code tab too.
 
-## 무엇이 보이나
+## What you see
 
-- **밤하늘**: 숯빛 하늘에 제각기 다른 박자로 반짝이는 별 230개, 옅은 은하수, 산등성이, 별똥별. Claude가 작업하는 동안에는 별똥별이 더 자주 떨어집니다.
-- **별자리 여정**: Claude가 답을 하나 끝낼 때마다 실제 별자리의 별이 하나씩 선으로 이어집니다. 별자리의 별들은 처음부터 제자리에 작고 흐리게 떠 있고, 선이 닿으면 실제 밝기로 켜집니다(이 방식은 바꿀 수 있습니다: 아래 '별자리 방식'). 별의 위치, 밝기(겉보기 등급), 색(분광형)은 실제 값을 따릅니다. 작업 중에는 다음에 이어질 선이 숨 쉬듯 천천히 밝아졌다 어두워집니다.
-- **꿈**: 한 하늘의 별자리를 모두 이으면 북극성이 밝게 타오르고 그 곁에 금빛 별이 하나 자리 잡습니다. 완성한 별자리는 사라지지 않고 다음 하늘로 이어집니다.
-  - 북쪽 하늘: 오리온자리, 백조자리, 카시오페이아자리, 북두칠성, 작은곰자리
-  - 봄 하늘: 목동자리, 처녀자리, 사자자리
-  - 여름·가을·겨울 하늘은 아직 없습니다. 지금은 작업 55번이면 두 하늘이 모두 완성됩니다.
-- **달마다 바뀌는 별자리**: 왼쪽 위에 그 달의 황도 12궁 별자리가 자리를 잡습니다. 이 별자리도 작업으로 잇고, 여정보다 먼저 잇습니다. 다 이어질 때까지는 끝낸 작업의 별이 이 별자리에 이어지고 여정은 기다립니다. 다 이으면 다음 별자리의 달이 올 때까지 그대로 떠 있고, 작업의 별은 다시 여정에 이어집니다. 여정의 진행(작업 55번)과는 따로 셉니다. 여정에 이미 떠 있는 별자리(처녀자리, 사자자리)의 달에는 따로 뜨지 않습니다.
-- **실제 밤의 일들**: 사분의자리·거문고자리·물병자리 에타·페르세우스자리·오리온자리·사자자리·쌍둥이자리 유성우의 극대일에는 그 복사점에서 유성이 쏟아지고, 칠월칠석(2026~2033년)에는 직녀성과 견우성 사이에 오작교가 놓입니다.
+- **The night sky**: a charcoal sky with 230 stars that each twinkle to their own rhythm, a faint Milky Way, a mountain ridge and shooting stars. More shooting stars fall while Claude works.
+- **The constellation journey**: each answer Claude finishes links one more star of a real constellation with a line. The stars of every constellation stand in their places from the start, small and dim, and light to their real brightness when a line reaches them (this can be changed: see Styles below). Positions, brightness (apparent magnitude) and color (spectral class) follow the real values. While Claude works, the line that comes next pulses slowly.
+- **Dreams**: when every constellation of a sky is linked, the pole star flares and a gold star settles beside it. Finished constellations never leave; they stay as the next sky begins.
+  - Northern sky: Orion, Cygnus, Cassiopeia, the Big Dipper, Ursa Minor
+  - Spring sky: Bootes, Virgo, Leo
+  - There are no summer, autumn or winter skies yet. For now 55 tasks finish both skies.
+- **The month's constellation**: the zodiac constellation of the month takes its place in the upper left. It is linked by tasks too, and it goes first: until it is whole, each finished task links a star of it and the journey waits. Once whole it stays until the next constellation's month, and tasks link the journey again. It is counted apart from the journey's 55 tasks. In the months of a constellation the journey already has (Virgo, Leo) there is no separate one.
+- **Real nights**: on the peak nights of the Quadrantids, Lyrids, Eta Aquariids, Perseids, Orionids, Leonids and Geminids, meteors pour from the shower's radiant. On Chilseok (the seventh night of the seventh lunar month, 2026 to 2033) a bridge of light joins Vega and Altair.
 
-## 별자리 방식
+## Styles
 
-별자리가 이어지는 모습은 세 가지 중에서 고릅니다. 어느 방식이든 작업 하나에 별 하나이고, 별자리가 완성되면 별빛이 가운데로 모여 북극성으로 날아가 북극성이 밝아집니다. 방식을 바꿔도 이은 별의 수는 그대로입니다.
+How the constellations show is one of three styles. In each, one task is one star, and a finished constellation's starlight gathers at its middle and flies to the pole star, which brightens. Changing the style keeps the stars linked so far.
 
-| 방식 | 모습 |
+| Style | What it looks like |
 | --- | --- |
-| `처음부터 모두` (기본) | 모든 별자리의 별이 처음부터 제자리에 흐리게 떠 있습니다. 작업마다 선이 하나 이어지고 그 별이 켜집니다 |
-| `차례가 오면` | 별자리의 별들은 앞 별자리가 완성되면 하나씩 흐리게 나타납니다. 그 뒤로는 작업마다 선이 하나 이어지고 그 별이 켜집니다 |
-| `별만` | 작업마다 별만 하나씩 제자리에 켜지고 선은 없습니다. 별자리의 마지막 별이 켜지는 순간에 선이 차례로 한 번 이어지고, 별빛이 모여 북극성으로 가는 동안 선은 천천히 사라져 별만 남습니다 |
+| `All stars` (default) | Every star of every constellation stands in its place, dim, from the start. Each task draws one line and lights that star |
+| `By turn` | A constellation's stars appear, dim, one after another when the constellation before it is finished. After that each task draws one line and lights that star |
+| `Stars only` | Each task lights one star in its place, with no line. When a constellation's last star lights, its lines draw one after another, once, and fade slowly away while the starlight gathers and flies to the pole star. The stars stay |
 
-고르는 방법은 둘입니다. `/night-sky 방식 별만`처럼 이름을 붙여 입력하거나, `/night-sky sim` 패널에서 세 방식을 눌러 가며 써 본 뒤 저장 버튼을 누릅니다. 플러그인 설정(`style`)으로도 같은 값을 고를 수 있습니다.
+There are two ways to pick one: type the name, as in `/night-sky style stars only`, or open `/night-sky sim`, try the three styles there, and press the save button. The plugin setting `style` holds the same value.
 
-## 명령
+## Commands
 
-| 입력 | 하는 일 |
+| Type | What it does |
 | --- | --- |
-| `/night-sky` | 지금까지의 진행 상태와 오늘 밤의 일을 알려 줍니다 |
-| `/night-sky 방식 [이름]` | 별자리 방식을 알려 주거나, 이름을 붙이면 그 방식으로 바꿉니다 (`처음부터 모두`, `차례가 오면`, `별만`) |
-| `/night-sky sim` | 시뮬레이터 패널을 엽니다: 버튼으로 별을 하나씩 잇거나 되돌리고, 별자리 완성과 꿈의 연출을 원하는 때에 볼 수 있습니다. 세 방식을 저장하지 않고 써 볼 수도 있습니다 |
-| `/night-sky preview 작업` | 작업 중일 때의 하늘을 1분쯤 보여 줍니다 |
-| `/night-sky preview 여정` | 빈 하늘에서 끝까지, 작업 하나마다의 연출(별 잇기, 별자리 완성, 꿈)을 차례로 모두 보여 줍니다 (6분쯤; `/night-sky`를 입력하면 멈춤) |
-| `/night-sky preview 전체` | 별자리가 모두 이어진, 마지막 꿈을 이루기 직전의 하늘을 보여 줍니다 |
-| `/night-sky preview 완성` | 모든 작업을 마친 뒤의 하늘을 보여 줍니다 (이룬 꿈마다 금빛 별 하나) |
-| `/night-sky preview 별자리 [이름]` | 별자리 하나가 완성되는 장면 (오리온, 백조, 카시오페이아, 북두칠성, 작은곰, 목동, 처녀, 사자) |
-| `/night-sky preview 꿈` | 한 하늘을 다 이었을 때 금빛 별이 자리 잡는 장면 |
-| `/night-sky preview 별` | 선 하나가 이어지는 장면 |
-| `/night-sky preview 유성우` / `칠석` | 유성우 극대일, 칠월칠석의 하늘 |
-| `/night-sky preview 달 [이름]` | 달별 별자리가 다 이어진 모습 (이름 없이 쓰면 열두 달을 차례로) |
+| `/night-sky` | Tells the progress so far and what is special about tonight |
+| `/night-sky style [name]` | Tells the style, or with a name changes to it (`All stars`, `By turn`, `Stars only`) |
+| `/night-sky sim` | Opens the simulator panel: buttons link stars one at a time or step back, play a finished constellation's or a dream's moment when you like, and try the three styles without saving |
+| `/night-sky preview work` | The sky as while Claude works, for about a minute |
+| `/night-sky preview journey` | From an empty sky to the end, every task's moment in order (a star linked, a constellation finished, a dream reached); about 6 minutes, and `/night-sky` stops it |
+| `/night-sky preview all` | The sky with every constellation linked, just before the last dream |
+| `/night-sky preview final` | The sky after every task (a gold star for each dream reached) |
+| `/night-sky preview constellation [name]` | One constellation being finished (orion, cygnus, cassiopeia, bigdipper, littledipper, bootes, virgo, leo) |
+| `/night-sky preview dream` | A gold star settling when a sky is finished |
+| `/night-sky preview star` | One star being linked |
+| `/night-sky preview shower` / `chilseok` | The sky on a meteor shower's peak night, and on Chilseok |
+| `/night-sky preview month [name]` | The month's constellation, whole (with no name, all twelve in turn) |
 
-미리 보기는 저장된 진행 상태를 바꾸지 않습니다.
+A preview does not change the saved progress.
 
-## 알아 둘 점
+## Good to know
 
-- **진행 상태는 모든 채팅이 함께 씁니다.** 어느 채팅에서 작업이 끝나든 같은 하늘에(그 달의 별자리를 잇는 중이면 그 별자리에) 별이 하나 이어지고, 다른 채팅에는 30초 안에(또는 그 채팅에서 다음 작업을 시작할 때) 반영됩니다. 별이 이어지는 연출은 작업이 끝난 그 채팅에서만 보입니다. 두 채팅의 작업이 거의 같은 순간에 끝나면 별 하나가 덜 세어질 수 있습니다.
-- 왼쪽 별자리들은 사이드바를 여닫으면 채팅을 따라 움직입니다. 다만 앱이 채팅 칸의 위치를 알려 주지 않는 동안에는 마지막 자리에 머뭅니다: Claude의 답이 버튼이 달린 질문 상자로 끝났을 때부터 다음 메시지를 보낼 때까지입니다. 채팅에 막 들어왔을 때(2~3초)와 앱을 켠 직후(20초쯤)에는 아직 위치를 모르므로 사이드바가 열려 있다고 보고 자리를 잡고, 닫혀 있었다면 위치가 들어오는 대로 옮겨 갑니다.
-- 배경은 GPU에서 초당 30장으로 그립니다. 성능이 낮은 GPU에서는 앱이 배경을 조금 덜 선명하게 그립니다.
-- 어두운 배경에 맞춘 테마입니다.
+- **Every chat shares the progress.** Whichever chat a task finishes in, a star is linked in the same sky (or in the month's constellation while that is being linked), and other chats show it within 30 seconds, or when their next task starts. A star's moment plays only in the chat whose task it was. When tasks in two chats finish at almost the same instant, one star may go uncounted.
+- The constellations on the left follow the chat when the sidebar opens or closes. They stay where they last were while the app does not tell where the chat column is: from when Claude's answer ends with a question box with buttons until you send the next message. Just after entering a chat (2 to 3 seconds) and just after the app starts (about 20 seconds) the place is not known yet, so they are placed as if the sidebar were open and move once it is known.
+- The background is drawn on the GPU at 30 frames a second. On a weak GPU the app draws it a little less sharp.
+- The theme is made for a dark background.
 
-## 파일
+## Files
 
-- `hooks/register.tsx`: 테마 색, 하늘 그림(SVG), 명령, 진행 상태 저장
-- `hooks/sky.ts`: 배경 위에 그리는 셰이더 (채팅 칸 뒤 별 지우기, 백조자리, 작업 중 깜빡임)
-- `hooks/journey.ts`: 별자리의 별과 선, 진행 계산
-- `hooks/zodiac.ts`, `hooks/days.ts`: 달별 별자리, 유성우와 칠석 날짜
-- `hooks/*.test.ts(x)`: 테스트 (`claude plugin test .`)
-- `hooks/make-colors.js`, `hooks/make-colors.d.ts`: 테마 색을 만드는 도우미. Claude의 모드 제작 도구에 들어 있는 파일을 그대로 복사한 것입니다
+- `hooks/register.tsx`: the theme's colors, the sky's picture (SVG), the commands, saving the progress
+- `hooks/sky.ts`: the shader drawn over the background (clearing the stars behind the chat column, Cygnus, the pulse while Claude works)
+- `hooks/journey.ts`: the constellations' stars and lines, and the count of progress
+- `hooks/zodiac.ts`, `hooks/days.ts`: the months' constellations, the dates of meteor showers and Chilseok
+- `hooks/*.test.ts(x)`: tests (`claude plugin test .`)
+- `hooks/make-colors.js`, `hooks/make-colors.d.ts`: a helper that builds the theme's colors, copied as it is from Claude's mod authoring kit
 
-## 라이선스
+## License
 
-[MIT](LICENSE). 다만 `hooks/make-colors.js`와 `hooks/make-colors.d.ts`는 Claude의 모드 제작 도구가 모드에 복사해 쓰도록 제공하는 파일로, 이 저장소의 MIT 라이선스가 다루는 대상이 아닙니다.
+[MIT](LICENSE). `hooks/make-colors.js` and `hooks/make-colors.d.ts` are files that Claude's mod authoring kit provides to be copied into a mod; this repository's MIT license does not cover them.
 
-별의 위치·밝기·분광형은 공개된 천문 자료의 값입니다. Claude Code와 함께 만들었습니다.
+Star positions, magnitudes and spectral classes are values from public astronomical data. Made with Claude Code.

@@ -369,12 +369,12 @@ let busy = false
 // How the journey shows (journey.ts, Style): the manifest's `style` setting,
 // whose values are these names. `styleTry` is another the simulator shows
 // for a look, saving nothing.
-const STYLES: Record<string, Style> = { '처음부터 모두': 'all', '차례가 오면': 'turn', '별만': 'stars' }
+const STYLES: Record<string, Style> = { 'All stars': 'all', 'By turn': 'turn', 'Stars only': 'stars' }
 const STYLE_NAMES = Object.keys(STYLES)
 const STYLE_NOTES: Record<Style, string> = {
-  all: '모든 별자리의 별이 처음부터 흐리게 떠 있고, 작업마다 선이 하나씩 이어집니다',
-  turn: '별자리의 별들은 앞 별자리가 완성되면 나타나고, 작업마다 선이 하나씩 이어집니다',
-  stars: '작업마다 별만 하나씩 켜지고, 별자리가 완성되는 순간에만 선이 차례로 이어졌다가 천천히 사라집니다',
+  all: 'every star of every constellation is in the sky, dim, from the start; each task links one with a line',
+  turn: "a constellation's stars appear when the one before it is finished; each task links one with a line",
+  stars: "each task lights one star and no line; a constellation's lines draw only in the moment it is finished, then fade away",
 }
 let style: Style = 'all'
 let styleTry: Style | undefined
@@ -383,15 +383,20 @@ function styleName(s: Style): string {
   return STYLE_NAMES.find(name => STYLES[name] === s) ?? ''
 }
 
-/** The style a person named: its name, with or without the spaces, a part of it, or its id. */
+/** The style a person named: its name, with or without the spaces, its id, or a part of its name. */
 function styleCalled(given: string): Style | undefined {
-  const bare = given.replace(/\s+/g, '')
+  const bare = given.replace(/\s+/g, '').toLowerCase()
   if (bare === '') {
     return undefined
   }
+  const squeezed = (name: string) => name.replace(/\s+/g, '').toLowerCase()
   const ids: Style[] = ['all', 'turn', 'stars']
-  const name = STYLE_NAMES.find(n => n.replace(/\s+/g, '') === bare) ?? STYLE_NAMES.find(n => n.replace(/\s+/g, '').includes(bare))
-  return name !== undefined ? STYLES[name] : ids.find(id => id === bare)
+  const exact = STYLE_NAMES.find(name => squeezed(name) === bare)
+  if (exact !== undefined) {
+    return STYLES[exact]
+  }
+  const part = STYLE_NAMES.find(name => squeezed(name).includes(bare))
+  return ids.find(id => id === bare) ?? (part !== undefined ? STYLES[part] : undefined)
 }
 
 type Settings = {
@@ -411,12 +416,12 @@ async function saveStyle($: Settings, next: Style): Promise<string | undefined> 
     const row =
       rows.find(x => x.key === 'night-sky.style') ?? rows.find(x => x.key.startsWith('night-sky') && x.key.endsWith('.style'))
     if (row === undefined) {
-      return '방식 설정 항목을 찾지 못했습니다.'
+      return 'The style setting was not found.'
     }
     const { deny } = await $.config.set({ key: row.key, value: styleName(next) })
-    return deny === undefined ? undefined : `방식을 저장하지 못했습니다: ${deny}`
+    return deny === undefined ? undefined : `The style could not be saved: ${deny}`
   } catch {
-    return '방식을 저장하지 못했습니다.'
+    return 'The style could not be saved.'
   }
 }
 
@@ -504,15 +509,14 @@ function nextOf(kind: JourneyEvent, from: number): number {
 const KINDS: Record<string, JourneyEvent> = {
   '': 'complete',
   complete: 'complete',
-  '별자리': 'complete',
+  constellation: 'complete',
   dream: 'dream',
-  '꿈': 'dream',
   link: 'link',
-  '별': 'link',
+  star: 'link',
 }
 const MOMENT_MS = 18000
 const ALL_MS = 30000
-// "/night-sky preview 여정": the step it shows now and the moment playing
+// "/night-sky preview journey": the step it shows now and the moment playing
 // there, and which run of it is on (any /night-sky command ends a run). The
 // first steps link this month's constellation (`lead`), the rest the journey:
 // step `lead() + t` shows the journey after `t` tasks. Each
@@ -546,11 +550,12 @@ let dayPreview: Today | undefined
 // A preview shows another month's constellation, whole, in the upper left for a while.
 let signPreview: Sign | undefined
 const SIGN_MS = 30000
+const MONTHS = 'January February March April May June July August September October November December'.split(' ')
 const SIGN_EACH_MS = 5000
 const DAY_PREVIEW_MS = 30000
 
 const USE_SHADER = true
-// "/night-sky preview 작업": the sky as while Claude works, for a minute.
+// "/night-sky preview work": the sky as while Claude works, for a minute.
 let workPreview = false
 let workPreviewId = 0
 const WORK_PREVIEW_MS = 60000
@@ -560,23 +565,23 @@ let drawnKey = ''
 
 function describe(n: number): string {
   const p = progress(n)
-  const lines = [`완료한 작업: ${n}개`]
+  const lines = [`Tasks finished: ${n}`]
   if (p.resting) {
-    lines.push('지금까지 만든 하늘의 별자리를 모두 완성했습니다', `다음 하늘을 기다리는 별: ${p.waiting}개`)
+    lines.push('Every constellation of the skies made so far is finished', `Stars waiting for the next sky: ${p.waiting}`)
   } else {
     lines.push(
-      `지금 하늘: ${p.sky} (${p.dreams + 1}번째 꿈)`,
-      `현재 별자리: ${p.name}(${p.meaning}), 별 ${p.stars}/${p.of}개 이어짐`,
-      `이 하늘의 별자리: ${p.toward}/${p.count}개 완성`,
+      `Sky: ${p.sky} (dream ${p.dreams + 1})`,
+      `Constellation: ${p.name} (${p.meaning}), ${p.stars}/${p.of} stars linked`,
+      `Constellations in this sky: ${p.toward}/${p.count} finished`,
     )
   }
-  lines.push(`완성한 별자리: 모두 ${p.constellations}개`, `이룬 꿈(금빛 별): ${p.dreams}개`)
-  lines.push(`별자리 방식: ${styleName(style)} (바꾸려면 /night-sky 방식 ${STYLE_NAMES.join(' | ')})`)
+  lines.push(`Constellations finished: ${p.constellations}`, `Dreams reached (gold stars): ${p.dreams}`)
+  lines.push(`Style: ${styleName(style)} (to change it: /night-sky style ${STYLE_NAMES.join(' | ')})`)
   if (sign !== undefined) {
     lines.push(
       showsMonthly(sign)
-        ? `이달의 별자리: ${sign.name}, 별 ${signLit}/${sign.stars.length}개 이어짐${signInHand() ? ' (다 이을 때까지 작업의 별은 여기에 먼저 이어집니다)' : ''}`
-        : `이달의 별자리: ${sign.name} (여정의 별자리로 떠 있습니다)`,
+        ? `This month's constellation: ${sign.name}, ${signLit}/${sign.stars.length} stars linked${signInHand() ? ' (until it is whole, each finished task links a star here first)' : ''}`
+        : `This month's constellation: ${sign.name} (one of the journey's own)`,
     )
   }
   const tonight = tonightLine(day)
@@ -605,8 +610,8 @@ export const register: Register = (on, options) => {
     }
     await $.command.register({
       name: 'night-sky',
-      description: '밤하늘 진행 상태를 보거나, 방식으로 별자리 방식을 고르거나, preview로 장면을 미리 보거나, sim으로 시뮬레이터를 엽니다',
-      argumentHint: '[sim | 방식 [이름] | preview 작업|여정|전체|완성|별자리 [이름]|꿈|별|유성우|칠석|달 [이름]]',
+      description: "Show the night sky's progress, pick a style, preview a scene, or open the simulator",
+      argumentHint: '[sim | style [name] | preview work|journey|all|final|constellation [name]|dream|star|shower|chilseok|month [name]]',
     })
     // Nothing is said when no app draws the sky yet: said on the status line,
     // it stayed there after one did.
@@ -659,54 +664,54 @@ export const register: Register = (on, options) => {
       styleTry = undefined
       $.ui.invalidate('ui.render')
     }
-    if (verb === '방식' || verb === 'style') {
+    if (verb === 'style') {
       // Which of the three ways the journey shows; naming one stores it.
       const given = e.args.trim().split(/\s+/).slice(1).join(' ')
       const list = STYLE_NAMES.map(name => `- ${name}: ${STYLE_NOTES[STYLES[name]!]}`).join('\n')
       if (given === '') {
-        return { text: `지금 별자리 방식: ${styleName(style)}\n${list}\n바꾸려면: /night-sky 방식 별만` }
+        return { text: `Style now: ${styleName(style)}\n${list}\nTo change it: /night-sky style stars only` }
       }
       const want = styleCalled(given)
       if (want === undefined) {
-        return { text: `고를 수 있는 방식:\n${list}` }
+        return { text: `Styles to pick from:\n${list}` }
       }
       if (want === style) {
-        return { text: `이미 '${styleName(style)}' 방식입니다.` }
+        return { text: `The style is already '${styleName(style)}'.` }
       }
       const refused = await saveStyle($, want)
       return {
-        text: refused ?? `별자리 방식을 '${styleName(want)}'(으)로 바꿨습니다: ${STYLE_NOTES[want]}. 이은 별의 수는 그대로입니다.`,
+        text: refused ?? `The style is now '${styleName(want)}': ${STYLE_NOTES[want]}. The stars linked so far are kept.`,
       }
     }
-    if (verb === 'sim' || verb === '시뮬' || verb === '시뮬레이터') {
+    if (verb === 'sim' || verb === 'simulator') {
       // A pane of buttons that step the sky through the journey by hand.
       replay = lead() + Math.min(tasks, TOTAL)
       $.ui.invalidate('ui.render')
-      const opened = await $.ui.open({ id: SIM, title: '밤하늘 시뮬레이터' })
+      const opened = await $.ui.open({ id: SIM, title: 'Night sky simulator' })
       if (!opened.isPlaced) {
         replay = undefined
         $.ui.invalidate('ui.render')
-        return { text: '이 화면에서는 시뮬레이터 패널을 열 수 없습니다.' }
+        return { text: 'The simulator panel cannot be opened on this screen.' }
       }
-      return { text: '밤하늘 시뮬레이터 패널을 열었습니다. 버튼으로 별을 하나씩 잇거나 되돌려 볼 수 있습니다. 저장된 진행 상태는 바뀌지 않습니다.' }
+      return { text: 'The night sky simulator is open. Its buttons link stars one at a time or step back. The saved progress does not change.' }
     }
-    if (verb !== 'preview' && verb !== '미리보기') {
+    if (verb !== 'preview') {
       if (await catchUp($)) {
         $.ui.invalidate('ui.render')
       }
       return { text: describe(tasks) }
     }
-    if (what === '달' || what === '달별' || what === '월') {
+    if (what === 'month' || what === 'sign' || what === 'zodiac') {
       const id = ++momentId
       const show = (next: Sign | undefined) => {
         signPreview = next
         $.ui.invalidate('ui.render')
       }
       if (who !== '') {
-        // One month's constellation, by name ("양", "양자리").
-        const one = SIGNS.find(x => x.name === who || x.name === `${who}자리`)
+        // One month's constellation, by name ("aries").
+        const one = SIGNS.find(x => x.name.toLowerCase() === who.toLowerCase())
         if (one === undefined) {
-          return { text: `달별 별자리 이름: ${SIGNS.map(x => x.name.replace('자리', '')).join(', ')}` }
+          return { text: `Names of the months' constellations: ${SIGNS.map(x => x.name).join(', ')}` }
         }
         show(one)
         $.clock.after(SIGN_MS, () => {
@@ -714,7 +719,7 @@ export const register: Register = (on, options) => {
             show(undefined)
           }
         })
-        return { text: `${one.name}(${one.start[0]}월 ${one.start[1]}일부터)를 왼쪽 위에 보여 드립니다(약 ${SIGN_MS / 1000}초).` }
+        return { text: `${one.name} (from ${MONTHS[one.start[0] - 1]} ${one.start[1]}) is shown in the upper left (about ${SIGN_MS / 1000} seconds).` }
       }
       // All twelve in the order of the year, a few seconds each.
       SIGNS.forEach((one, i) => {
@@ -730,13 +735,13 @@ export const register: Register = (on, options) => {
         }
       })
       return {
-        text: `열두 달의 별자리를 ${SIGN_EACH_MS / 1000}초씩 차례로 왼쪽 위에 보여 드립니다: ${SIGNS.map(x => x.name.replace('자리', '')).join(' → ')}`,
+        text: `The twelve months' constellations are shown in the upper left, ${SIGN_EACH_MS / 1000} seconds each: ${SIGNS.map(x => x.name).join(' → ')}`,
       }
     }
-    if (what === '유성우' || what === '칠석' || what === '칠월칠석') {
+    if (what === 'shower' || what === 'meteors' || what === 'chilseok') {
       // Tonight as if it were that night: the Perseids at their peak, or Chilseok.
       const perseids = SHOWERS.find(x => x.month === 8)!
-      dayPreview = what === '유성우' ? { shower: { ...perseids, peak: true }, chilseok: false } : { chilseok: true }
+      dayPreview = what === 'chilseok' ? { chilseok: true } : { shower: { ...perseids, peak: true }, chilseok: false }
       const id = ++momentId
       $.ui.invalidate('ui.render')
       $.clock.after(DAY_PREVIEW_MS, () => {
@@ -745,10 +750,10 @@ export const register: Register = (on, options) => {
           $.ui.invalidate('ui.render')
         }
       })
-      const what2 = what === '유성우' ? '페르세우스자리 유성우 극대일' : '칠월칠석'
-      return { text: `${what2} 밤하늘을 보여 드립니다(약 ${DAY_PREVIEW_MS / 1000}초).` }
+      const what2 = what === 'chilseok' ? 'Chilseok (the seventh night of the seventh lunar month)' : 'the peak of the Perseids'
+      return { text: `The sky on the night of ${what2} is shown (about ${DAY_PREVIEW_MS / 1000} seconds).` }
     }
-    if (what === '작업' || what === '작업중' || what === 'work') {
+    if (what === 'work' || what === 'working') {
       // The sky as while Claude works: the waiting line breathes, and more
       // shooting stars fall. Nothing is counted or stored.
       const id = ++workPreviewId
@@ -761,10 +766,10 @@ export const register: Register = (on, options) => {
         }
       })
       return {
-        text: `작업 중일 때의 하늘을 보여 드립니다(약 ${WORK_PREVIEW_MS / 1000}초). 다음에 이어질 선이 숨 쉬듯 깜빡이고 별똥별이 더 자주 떨어집니다. 저장된 진행 상태는 바뀌지 않습니다.`,
+        text: `The sky as while Claude works is shown (about ${WORK_PREVIEW_MS / 1000} seconds): what comes next pulses slowly and more shooting stars fall. The saved progress does not change.`,
       }
     }
-    if (what === '전체' || what === '최종' || what === 'all') {
+    if (what === 'all') {
       const id = ++momentId
       previewAll = true
       moment = undefined
@@ -776,9 +781,9 @@ export const register: Register = (on, options) => {
           $.ui.invalidate('ui.render')
         }
       })
-      return { text: `지금까지 만든 별자리가 모두 이어진 하늘을 보여 드립니다(약 ${ALL_MS / 1000}초). 저장된 진행 상태는 바뀌지 않습니다.` }
+      return { text: `The sky with every constellation made so far linked is shown (about ${ALL_MS / 1000} seconds). The saved progress does not change.` }
     }
-    if (what === '여정' || what === '과정' || what === '처음부터' || what === 'replay') {
+    if (what === 'journey' || what === 'replay') {
       // The whole journey from an empty sky to the sky with every task done:
       // each task plays its own moment, as it did when the task was finished,
       // and the next waits until that moment has played out. It runs on
@@ -816,10 +821,10 @@ export const register: Register = (on, options) => {
       })
       const seconds = Math.round((at + REPLAY_END_MS) / 1000)
       return {
-        text: `빈 하늘에서 시작해 작업 하나마다의 연출을 처음부터 끝까지 차례로 보여 드립니다(이달의 별자리 먼저, ${lead() + TOTAL}단계, 약 ${Math.floor(seconds / 60)}분 ${seconds % 60}초): 별 하나는 ${replayMs('link', style) / 1000}초, 별자리 완성은 ${replayMs('complete', style) / 1000}초, 꿈을 이룬 순간은 ${replayMs('dream', style) / 1000}초씩입니다. 멈추려면 /night-sky 를 입력하세요. 저장된 진행 상태는 바뀌지 않습니다.`,
+        text: `From an empty sky, every task's moment plays in order to the end (this month's constellation first; ${lead() + TOTAL} steps, about ${Math.floor(seconds / 60)} min ${seconds % 60} s): ${replayMs('link', style) / 1000} seconds a star, ${replayMs('complete', style) / 1000} a finished constellation, ${replayMs('dream', style) / 1000} a dream reached. Type /night-sky to stop. The saved progress does not change.`,
       }
     }
-    if (what === '완성' || what === '끝' || what === 'final') {
+    if (what === 'final' || what === 'end') {
       // The sky as it stands once every task is done: every constellation
       // linked, a gold star for each dream, the pole star at rest.
       const id = ++momentId
@@ -835,19 +840,19 @@ export const register: Register = (on, options) => {
         }
       })
       return {
-        text: `모든 작업(${TOTAL}개)을 마친 뒤의 하늘을 보여 드립니다(약 ${ALL_MS / 1000}초): 별자리가 모두 이어지고, 이룬 꿈마다 금빛 별이 하나씩 북극성 곁에 있습니다. 저장된 진행 상태는 바뀌지 않습니다.`,
+        text: `The sky after every task (${TOTAL}) is shown (about ${ALL_MS / 1000} seconds): every constellation linked, and a gold star beside the pole star for each dream reached. The saved progress does not change.`,
       }
     }
     let kind = KINDS[what]
     if (kind === undefined) {
-      return { text: '쓸 수 있는 장면: 작업(작업 중 모습), 여정(처음부터 끝까지 차례로), 전체(마지막 꿈 직전의 하늘), 완성(모두 마친 뒤의 하늘), 별자리(완성), 꿈(금빛 별), 별(선 하나), 유성우, 칠석, 달(달별 별자리)' }
+      return { text: "Scenes: work (while Claude works), journey (from the start to the end), all (the sky just before the last dream), final (after every task), constellation (one finished), dream (a gold star), star (one star linked), shower, chilseok, month (the months' constellations)" }
     }
-    // A constellation named after "별자리": its own finishing moment.
+    // A constellation named after "constellation": its own finishing moment.
     let shown: number
     if (who !== '' && kind === 'complete') {
       const stage = stageNamed(who)
       if (stage === undefined) {
-        return { text: '별자리 이름: 오리온, 백조, 카시오페이아, 북두칠성, 작은곰, 목동, 처녀, 사자' }
+        return { text: 'Constellation names: orion, cygnus, cassiopeia, bigdipper, littledipper, bootes, virgo, leo' }
       }
       shown = completionOf(stage)
       kind = eventAfter(shown) ?? 'complete'
@@ -868,9 +873,9 @@ export const register: Register = (on, options) => {
         $.ui.invalidate('ui.render')
       }
     })
-    const names = { complete: '별자리 완성', dream: '꿈을 이룬 순간', link: '별 하나 잇기' }
-    const which = kind === 'link' ? '' : `${progress(shown - 1).name} `
-    return { text: `${which}${names[kind]} 장면을 미리 보여 드립니다(약 ${MOMENT_MS / 1000}초). 저장된 진행 상태는 바뀌지 않습니다.` }
+    const names = { complete: 'a constellation being finished', dream: 'a dream being reached', link: 'one star being linked' }
+    const which = kind === 'link' ? '' : ` (${progress(shown - 1).name})`
+    return { text: `A preview of ${names[kind]}${which} (about ${MOMENT_MS / 1000} seconds). The saved progress does not change.` }
   })
 
   on('turn.start', ($, e, next) => {
@@ -964,37 +969,37 @@ export const register: Register = (on, options) => {
     }
     const where =
       n < first
-        ? '이달의 별자리를 먼저 잇는 중'
+        ? "Linking this month's constellation first"
         : p.resting
-          ? '모든 별자리를 이었습니다'
-          : `${p.sky} · ${p.name} (별 ${p.stars}/${p.of}개)`
+          ? 'Every constellation is linked'
+          : `${p.sky} · ${p.name} (${p.stars}/${p.of} stars)`
     return (
       <Box flexDirection="column">
         <Text>
-          작업 {n}/{total}개 · 완성한 별자리 {p.constellations}개 · 금빛 별 {p.dreams}개
+          Task {n}/{total} · {p.constellations} constellations finished · {p.dreams} gold stars
         </Text>
         <Text dimColor>{where}</Text>
         {sign === undefined ? null : (
           <Text dimColor>
-            이달의 별자리 · {sign.name} (별 {Math.min(n, sign.stars.length)}/{sign.stars.length}개)
+            This month · {sign.name} ({Math.min(n, sign.stars.length)}/{sign.stars.length} stars)
           </Text>
         )}
-        <Text dimColor>{replay === undefined ? '실제 진행 상태를 보는 중' : '시뮬레이션 중 (저장되지 않음)'}</Text>
+        <Text dimColor>{replay === undefined ? 'Showing the real progress' : 'Simulating (nothing is saved)'}</Text>
         <Text dimColor>
-          별자리 방식 · {styleName(look)}
-          {look === style ? '' : ` (써 보는 중, 저장된 방식: ${styleName(style)})`}
+          Style · {styleName(look)}
+          {look === style ? '' : ` (trying it; saved style: ${styleName(style)})`}
         </Text>
         <Box>
-          <Button key="next" variant="primary" label="다음 별 잇기" onPress={go(n + 1, true)} />
-          <Button key="finish" label="별자리 완성까지" onPress={go(finish, true)} />
+          <Button key="next" variant="primary" label="Link the next star" onPress={go(n + 1, true)} />
+          <Button key="finish" label="Finish the constellation" onPress={go(finish, true)} />
         </Box>
         <Box>
-          <Button key="again" label="이 연출 다시" onPress={go(n, true)} />
-          <Button key="back" label="한 단계 뒤로" onPress={go(n - 1, false)} />
+          <Button key="again" label="Play this moment again" onPress={go(n, true)} />
+          <Button key="back" label="One step back" onPress={go(n - 1, false)} />
         </Box>
         <Box>
-          <Button key="first" label="처음(빈 하늘)" onPress={go(0, false)} />
-          <Button key="last" label="끝(모두 완성)" onPress={go(total, false)} />
+          <Button key="first" label="Start (empty sky)" onPress={go(0, false)} />
+          <Button key="last" label="End (all finished)" onPress={go(total, false)} />
         </Box>
         <Box>
           {STYLE_NAMES.map(name => (
@@ -1005,7 +1010,7 @@ export const register: Register = (on, options) => {
           <Box>
             <Button
               key="keep"
-              label={`'${styleName(look)}' 방식으로 저장`}
+              label={`Save '${styleName(look)}' as the style`}
               onPress={async () => {
                 const refused = await saveStyle($, look)
                 if (refused !== undefined) {
@@ -1018,7 +1023,7 @@ export const register: Register = (on, options) => {
         <Box>
           <Button
             key="work"
-            label={workPreview ? '작업 중 모습 끄기' : '작업 중 모습 켜기'}
+            label={workPreview ? 'Stop the working look' : 'Show the working look'}
             onPress={() => {
               workPreviewId += 1
               workPreview = !workPreview
@@ -1027,7 +1032,7 @@ export const register: Register = (on, options) => {
           />
           <Button
             key="real"
-            label="실제 상태로"
+            label="Back to the real sky"
             onPress={() => {
               replayId += 1
               replay = undefined

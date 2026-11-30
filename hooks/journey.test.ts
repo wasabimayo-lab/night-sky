@@ -4,7 +4,7 @@ import { cygnus, journey, showsMonthly, waitSegment } from './journey'
 import { SIGNS, stretchOf } from './zodiac'
 
 const count = (text: string, part: string) => text.split(part).length - 1
-const archer = SIGNS.find(sign => sign.name === '궁수자리')!
+const archer = SIGNS.find(sign => sign.name === 'Sagittarius')!
 
 // Cygnus's moments play in the shader, by a clock the scene carries: it must
 // be there for a task that links or finishes Cygnus, and for no other.
@@ -133,14 +133,14 @@ test("this month's constellation shows as far as it has been linked", () => {
 })
 
 test('a constellation of the journey is not also shown as the month\'s', () => {
-  const lion = SIGNS.find(sign => sign.name === '사자자리')!
+  const lion = SIGNS.find(sign => sign.name === 'Leo')!
   expect(showsMonthly(lion)).toBe(false)
   expect(showsMonthly(archer)).toBe(true)
 })
 
 test('a stretch of the year is named by its sign and the year it began', () => {
-  expect(stretchOf(new Date(2026, 10, 30).getTime())).toBe('궁수자리 2026')
-  expect(stretchOf(new Date(2026, 11, 22).getTime())).toBe('염소자리 2026')
-  expect(stretchOf(new Date(2027, 0, 5).getTime())).toBe('염소자리 2026')
-  expect(stretchOf(new Date(2027, 0, 20).getTime())).toBe('물병자리 2027')
+  expect(stretchOf(new Date(2026, 10, 30).getTime())).toBe('Sagittarius 2026')
+  expect(stretchOf(new Date(2026, 11, 22).getTime())).toBe('Capricornus 2026')
+  expect(stretchOf(new Date(2027, 0, 5).getTime())).toBe('Capricornus 2026')
+  expect(stretchOf(new Date(2027, 0, 20).getTime())).toBe('Aquarius 2027')
 })

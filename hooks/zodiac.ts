@@ -57,7 +57,7 @@ export const VIRGO: Chart = {
 // In the order of the year, from the sign that starts on January 20.
 export const SIGNS: readonly Sign[] = [
   {
-    name: '물병자리',
+    name: 'Aquarius',
     start: [1, 20],
     stars: [
       [331.4, -0.3, 2.95, 'G'], // Sadalmelik
@@ -73,7 +73,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [],
   },
   {
-    name: '물고기자리',
+    name: 'Pisces',
     start: [2, 19],
     stars: [
       [30.5, 2.8, 3.8, 'A'], // Alrescha
@@ -89,7 +89,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [],
   },
   {
-    name: '양자리',
+    name: 'Aries',
     start: [3, 21],
     stars: [
       [31.8, 23.5, 2.0, 'K'], // Hamal
@@ -101,7 +101,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [],
   },
   {
-    name: '황소자리',
+    name: 'Taurus',
     start: [4, 20],
     stars: [
       [69.0, 16.5, 0.85, 'K'], // Aldebaran
@@ -115,7 +115,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [],
   },
   {
-    name: '쌍둥이자리',
+    name: 'Gemini',
     start: [5, 21],
     stars: [
       [116.3, 28.0, 1.14, 'K'], // Pollux
@@ -129,7 +129,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [],
   },
   {
-    name: '게자리',
+    name: 'Cancer',
     start: [6, 22],
     stars: [
       [131.2, 18.2, 3.9, 'K'], // Asellus Australis
@@ -141,10 +141,10 @@ export const SIGNS: readonly Sign[] = [
     from: [-1, 0, 1, 0, 0],
     extra: [],
   },
-  { name: '사자자리', start: [7, 23], ...LEO },
-  { name: '처녀자리', start: [8, 23], ...VIRGO },
+  { name: 'Leo', start: [7, 23], ...LEO },
+  { name: 'Virgo', start: [8, 23], ...VIRGO },
   {
-    name: '천칭자리',
+    name: 'Libra',
     start: [9, 23],
     stars: [
       [222.7, -16.0, 2.75, 'A'], // Zubenelgenubi
@@ -156,7 +156,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [[2, 0]],
   },
   {
-    name: '전갈자리',
+    name: 'Scorpius',
     start: [10, 23],
     stars: [
       [247.4, -26.4, 1.0, 'M'], // Antares
@@ -173,7 +173,7 @@ export const SIGNS: readonly Sign[] = [
     extra: [],
   },
   {
-    name: '궁수자리',
+    name: 'Sagittarius',
     start: [11, 22],
     stars: [
       [276.0, -34.4, 1.8, 'B'], // Kaus Australis
@@ -194,7 +194,7 @@ export const SIGNS: readonly Sign[] = [
     ],
   },
   {
-    name: '염소자리',
+    name: 'Capricornus',
     start: [12, 22],
     stars: [
       [326.8, -16.1, 2.85, 'A'], // Deneb Algedi

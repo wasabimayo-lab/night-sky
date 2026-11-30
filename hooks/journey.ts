@@ -67,8 +67,8 @@ type Figure = {
 
 const FIGURES: readonly Figure[] = [
   {
-    name: '오리온자리',
-    meaning: '출발, 용기',
+    name: 'Orion',
+    meaning: 'setting out, courage',
     stars: [
       { x: 252, y: 420, mag: 0.5, spec: 'M' }, // Betelgeuse, red supergiant
       { x: 326, y: 427, mag: 1.64, spec: 'B' }, // Bellatrix
@@ -82,8 +82,8 @@ const FIGURES: readonly Figure[] = [
     extra: [[4, 0]],
   },
   {
-    name: '백조자리',
-    meaning: '성장, 날개를 펴다',
+    name: 'Cygnus',
+    meaning: 'growth, spreading wings',
     // In the left box (300 wide), around Sadr at (150, 450).
     stars: [
       { x: 145, y: 406, mag: 1.25, spec: 'A' }, // Deneb, the tail
@@ -98,8 +98,8 @@ const FIGURES: readonly Figure[] = [
     left: true,
   },
   {
-    name: '카시오페이아자리',
-    meaning: '꾸준함',
+    name: 'Cassiopeia',
+    meaning: 'steadiness',
     stars: [
       { x: 228, y: 113, mag: 2.28, spec: 'F' }, // Caph
       { x: 269, y: 150, mag: 2.24, spec: 'K' }, // Schedar
@@ -112,8 +112,8 @@ const FIGURES: readonly Figure[] = [
     lineBoost: 1.6,
   },
   {
-    name: '북두칠성',
-    meaning: '방향, 소원',
+    name: 'Big Dipper',
+    meaning: 'direction, a wish',
     stars: [
       { x: 188, y: 365, mag: 1.86, spec: 'B' }, // Alkaid
       { x: 223, y: 353, mag: 2.23, spec: 'A' }, // Mizar
@@ -127,8 +127,8 @@ const FIGURES: readonly Figure[] = [
     extra: [[6, 3]],
   },
   {
-    name: '작은곰자리',
-    meaning: '도달',
+    name: 'Ursa Minor',
+    meaning: 'arrival',
     stars: [
       { x: -38, y: 88, mag: 2.08, spec: 'K' }, // Kochab
       { x: -63, y: 98, mag: 3.05, spec: 'A' }, // Pherkad
@@ -169,8 +169,8 @@ function chart(anchor: Pt, scale: number, stars: readonly SkyStar[]): Star[] {
 
 const SPRING: readonly Figure[] = [
   {
-    name: '목동자리',
-    meaning: '이어 가기',
+    name: 'Bootes',
+    meaning: 'carrying on',
     stars: chart({ x: 140, y: 445 }, 5, [
       [213.9, 19.2, -0.05, 'K'], // Arcturus, where the Dipper's arc arrives
       [208.7, 18.4, 2.68, 'G'], // Muphrid
@@ -184,15 +184,15 @@ const SPRING: readonly Figure[] = [
     extra: [[6, 0]],
   },
   {
-    name: '처녀자리',
-    meaning: '결실',
+    name: 'Virgo',
+    meaning: 'harvest',
     stars: chart({ x: 120, y: 570 }, 3.5, VIRGO.stars),
     from: VIRGO.from,
     extra: VIRGO.extra,
   },
   {
-    name: '사자자리',
-    meaning: '당당함',
+    name: 'Leo',
+    meaning: 'confidence',
     stars: chart({ x: 270, y: 340 }, 6, LEO.stars),
     from: LEO.from,
     extra: LEO.extra,
@@ -209,8 +209,8 @@ const SPRING: readonly Figure[] = [
 type Sky = { name: string; figures: readonly Figure[] }
 
 const SKIES: readonly Sky[] = [
-  { name: '북쪽 하늘', figures: FIGURES },
-  { name: '봄 하늘', figures: SPRING },
+  { name: 'Northern sky', figures: FIGURES },
+  { name: 'Spring sky', figures: SPRING },
 ]
 const CYGNUS = 1 // its place in the north sky; the shader draws it
 
@@ -331,14 +331,14 @@ export function waitSegment(
 }
 
 const ALIASES: readonly (readonly string[])[] = [
-  ['오리온', '오리온자리', 'orion'],
-  ['백조', '백조자리', 'cygnus'],
-  ['카시오페이아', '카시오페이아자리', '카시오페아', 'cassiopeia'],
-  ['북두칠성', '큰곰', '큰곰자리', 'bigdipper'],
-  ['작은곰', '작은곰자리', '소북두칠성', 'littledipper'],
-  ['목동', '목동자리', 'bootes'],
-  ['처녀', '처녀자리', 'virgo'],
-  ['사자', '사자자리', 'leo'],
+  ['orion'],
+  ['cygnus', 'swan'],
+  ['cassiopeia'],
+  ['bigdipper', 'big-dipper', 'dipper', 'ursamajor'],
+  ['littledipper', 'little-dipper', 'ursaminor'],
+  ['bootes'],
+  ['virgo'],
+  ['leo'],
 ]
 
 /** The place in the whole journey (0, 1, 2...) of the constellation a name points at. */

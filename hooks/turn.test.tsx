@@ -46,9 +46,9 @@ async function afterOneTask(
 // This month's constellation goes first: while it is not whole, the task's
 // star is its, the journey's count stays, and the line that waits is its.
 test("a task links this month's constellation first", async ($, on) => {
-  const { saved, values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: '궁수자리 2026', lit: 2 } })
+  const { saved, values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: 'Sagittarius 2026', lit: 2 } })
 
-  expect(saved).toEqual({ tasks: 12, skies: 2, sign: { key: '궁수자리 2026', lit: 3 } })
+  expect(saved).toEqual({ tasks: 12, skies: 2, sign: { key: 'Sagittarius 2026', lit: 3 } })
   expect(source).toContain('mnew')
   expect(source).not.toContain('class="jck"')
   // Cygnus, five of six linked, keeps still; the waiting line is in the left box.
@@ -61,20 +61,20 @@ test("a task links this month's constellation first", async ($, on) => {
 // star: the scene must carry the clock the shader plays Cygnus's finishing
 // moment by, and the shader must be told Cygnus is finished.
 test('with the month whole, the task that finishes Cygnus starts its moment', async ($, on) => {
-  const { saved, values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: '궁수자리 2026', lit: 8 } })
+  const { saved, values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: 'Sagittarius 2026', lit: 8 } })
 
-  expect(saved).toEqual({ tasks: 13, skies: 2, sign: { key: '궁수자리 2026', lit: 8 } })
+  expect(saved).toEqual({ tasks: 13, skies: 2, sign: { key: 'Sagittarius 2026', lit: 8 } })
   expect(values.cygMode).toBe(2)
   expect(values.cygLit).toBe(6)
   expect(source).toContain('class="jck"')
   expect(source).not.toContain('mnew')
 })
 
-// The `style` setting reaches the sky: with '별만' (stars only) the shader is
+// The `style` setting reaches the sky: with 'Stars only' the shader is
 // told so (4 more: 6 is Cygnus finished), and the scene still carries the
 // clock for Cygnus's finishing moment.
-test('the style setting is the one the sky is drawn in', { options: { style: '별만' } }, async ($, on) => {
-  const { values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: '궁수자리 2026', lit: 8 } })
+test('the style setting is the one the sky is drawn in', { options: { style: 'Stars only' } }, async ($, on) => {
+  const { values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: 'Sagittarius 2026', lit: 8 } })
 
   expect(values.cygMode).toBe(6)
   expect(values.cygLit).toBe(6)

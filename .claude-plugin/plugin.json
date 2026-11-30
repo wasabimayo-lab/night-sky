@@ -1,6 +1,6 @@
 {
   "name": "night-sky",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A charcoal night sky for the Claude desktop app: twinkling stars, a faint Milky Way, mountains and shooting stars, with real constellations that link one star for every task Claude finishes",
   "author": {
     "name": "wasabimayo",
@@ -11,13 +11,13 @@
   "userConfig": {
     "style": {
       "type": "string",
-      "title": "별자리 방식",
-      "description": "별자리가 이어지는 방식. '처음부터 모두': 모든 별자리의 별이 처음부터 흐리게 떠 있고 작업마다 선이 이어집니다. '차례가 오면': 별자리의 별들이 앞 별자리가 완성되면 나타납니다. '별만': 작업마다 별만 켜지고, 별자리가 완성되는 순간에만 선이 차례로 이어졌다가 천천히 사라집니다.",
-      "default": "처음부터 모두",
+      "title": "Style",
+      "description": "How the constellations show. 'All stars': every star of every constellation is in the sky, dim, from the start, and each task links one with a line. 'By turn': a constellation's stars appear when the one before it is finished. 'Stars only': each task lights one star and no line; a constellation's lines draw only in the moment it is finished, then fade away.",
+      "default": "All stars",
       "options": [
-        "처음부터 모두",
-        "차례가 오면",
-        "별만"
+        "All stars",
+        "By turn",
+        "Stars only"
       ]
     }
   }
