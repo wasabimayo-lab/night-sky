@@ -615,7 +615,6 @@ export const register: Register = (on, options) => {
     })
     // Nothing is said when no app draws the sky yet: said on the status line,
     // it stayed there after one did.
-    await $.theme.set(LOOK)
     $.ui.status(undefined)
     // Today's date decides the meteor showers, Chilseok and the month's
     // constellation. A new stretch of the year starts its constellation from
@@ -649,8 +648,13 @@ export const register: Register = (on, options) => {
         $.ui.invalidate('ui.render')
       }
     })
+    // The theme goes up last, once the plugins beneath and the engine have
+    // started: one theme stands at a time, the latest set, so a theme that a
+    // plugin beneath sets as the chat starts does not take this one's place.
+    const result = await next(e)
+    await $.theme.set(LOOK)
     $.ui.invalidate('ui.render')
-    return next(e)
+    return result
   })
 
   on('command.run', { command: 'night-sky' }, async ($, e) => {
