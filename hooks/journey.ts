@@ -20,7 +20,8 @@
 // group in one pinned to its left edge, with this month's zodiac
 // constellation above it. Cygnus flies on the Milky Way to the left of the
 // chat: the shader draws it there and slides it along when the sidebar opens
-// or closes (sky.ts), so its stars here are only data.
+// or closes (sky.ts), so its stars here are only data. When a side panel
+// opens on the right, the shader moves the right group left, clear of it.
 //
 // Every star keeps its real look as seen from Earth: its apparent
 // magnitude sets how big and bright it draws, its spectral class its color.

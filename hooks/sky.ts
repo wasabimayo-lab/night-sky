@@ -190,10 +190,10 @@ function chat(): vec4 {
 }
 
 // 0 outside the chat column, 1 inside, soft at its sides. The column is
-// the prompt box's width.
-function column(x: number): number {
-  const left = band().x - MARGIN
-  const right = band().y + MARGIN
+// the prompt box's width. `b` is the band (`band`), as the picture read it.
+function column(x: number, b: vec2): number {
+  const left = b.x - MARGIN
+  const right = b.y + MARGIN
   return smoothstep(left - FEATHER, left, x) * (1 - smoothstep(right, right + FEATHER, x))
 }
 
@@ -203,10 +203,50 @@ function column(x: number): number {
 const NEAR = 10 // points past the prompt box that are cleared
 const NEAR_FEATHER = 36
 
-function words(x: number): number {
-  const left = band().x - NEAR
-  const right = band().y + NEAR
+function words(x: number, b: vec2): number {
+  const left = b.x - NEAR
+  const right = b.y + NEAR
   return smoothstep(left - NEAR_FEATHER, left, x) * (1 - smoothstep(right, right + NEAR_FEATHER, x))
+}
+
+// ---- what is open beside the chat ------------------------------------------------
+//
+// The app says where the prompt box is, not what is open beside the chat,
+// and the chat sits in the middle of the room left between the two. The
+// groups go by one plain rule each, from where the chat is alone, with
+// nothing remembered and nothing guessed:
+//
+//   the chat right of the window's middle   the left group follows it (the
+//                                           sidebar has opened); the right
+//                                           group stays
+//   the chat left of the middle             the right group moves left, by
+//                                           twice as far as the chat moved
+//                                           (a side panel has opened); the
+//                                           left group stays
+//
+// With the sidebar closed, twice the chat's move is the panel's width, and
+// the right group hangs from the panel's edge. With the sidebar open too, it
+// falls short by the sidebar's width, and that much of the group lies under
+// the panel. Where the room beside the chat is too narrow for a group, part
+// of it lies behind the chat. The right group moves four tenths of the
+// window at most.
+const LEAN = 30 // points off the middle before the chat counts as moved
+
+// How far the chat's middle stands right (+) or left (-) of the window's, in points.
+function chatOff(): number {
+  const c = chat()
+  return ((c.x + c.y) / 2 - 0.5) * size.x
+}
+
+// How far the right group is to stand from its place: 0, or less (to the left).
+function eastAim(): number {
+  const off = chatOff()
+  return off < -LEAN ? max(2 * off, -0.4 * size.x) : 0
+}
+
+// How far it is moved now, as it slides there (kept in `nowBox`, below).
+function eastShift(): number {
+  return nowBox.at(vec2(0, 0)).w
 }
 
 // ---- constellation lines ---------------------------------------------------
@@ -621,35 +661,46 @@ function cygAt(i: number, left: number): vec2 {
   return vec2(left + s.x * k, backdrop().y - (top + s.y * k))
 }
 
-// Where the box's left edge should be now, in the middle of the free space
-// left of the chat, and how visible Cygnus is there.
+// The box's left edge with nothing open beside the chat: the chat is in the
+// middle of the window, and this is where the SVG draws the rest of the left
+// group.
+function cygHome(): number {
+  const edge = size.x / 2 - min(CHAT_HALF, size.x * 0.2) - MARGIN - FEATHER * 0.6
+  return edge / 2 - 150 * leftScale()
+}
+
+// Where the box's left edge should be now, and how visible Cygnus is there.
+// With the chat right of the window's middle (the sidebar open) it is the
+// middle of the free space left of the chat, which is as wide as the free
+// space on the chat's right. Else it is the box's own place: a side panel
+// moves the chat left, and the left group stays where it is.
 function cygTarget(): vec2 {
   const colL = chat().x * size.x - MARGIN - FEATHER * 0.6
   const colR = chat().y * size.x + MARGIN + FEATHER * 0.6
-  const free = size.x - colR
-  return vec2(colL - free / 2 - 150 * leftScale(), smoothstep(100, 150, free))
+  const follow = step(LEAN, chatOff())
+  const free = mix(colL, size.x - colR, follow)
+  return vec2(mix(cygHome(), colL - free / 2 - 150 * leftScale(), follow), smoothstep(100, 150, free))
 }
 
 // Where Cygnus is headed. x: the box's left edge; y: the same with the chat
 // centered (where the SVG draws the rest of the left group); z: 0 never set
-// (or the buffer was cleared), 1 set; w: 1 on a frame that places it at
-// once, with no slide.
+// (or the buffer was cleared), else 1 plus how visible Cygnus is there (0 to
+// 1); w: 1 on a frame that places it at once, with no slide.
 //
 // With the chat in the middle of the window (the sidebar closed), the place
 // is worked out from the window alone, not from the box the app reports: so
 // nothing shifts when a report comes in or goes missing. Only a chat that
-// sits off the middle, as with the sidebar open, is followed. Before any
-// report the chat box is the one `chatBox` assumes, with the sidebar open;
-// if the first report says otherwise, the group slides over.
+// sits right of the middle, as with the sidebar open, is followed (see
+// `beside`). Before any report the chat box is the one `chatBox` assumes,
+// with the sidebar open; if the first report says otherwise, the group
+// slides over.
 const cygAim: Buffer = buffer({ size: [1, 1], float: 32, filter: 'nearest' }, p => {
   const prev = cygAim.at(vec2(0, 0))
   const blank = first || prev.z < 0.25
-  const edge = size.x / 2 - min(CHAT_HALF, size.x * 0.2) - MARGIN - FEATHER * 0.6
-  const centered = edge / 2 - 150 * leftScale()
-  const off = ((chat().x + chat().y) / 2 - 0.5) * size.x
-  const target = abs(off) > 30 ? cygTarget().x : centered
-  const take = blank || abs(target - prev.x) > 4
-  return vec4(take ? target : prev.x, centered, 1, blank ? 1 : 0)
+  const centered = cygHome()
+  const to = cygTarget()
+  const take = blank || abs(to.x - prev.x) > 4
+  return vec4(take ? to.x : prev.x, centered, 1 + to.y, blank ? 1 : 0)
 })
 
 // Cygnus's state, kept between frames: lit stars; 1 once it has been set, 2
@@ -667,10 +718,11 @@ const cyg: Buffer = buffer({ size: [1, 1], float: 32, filter: 'nearest' }, p => 
   return vec4(floor(V.cygLit + 0.5), 1 + plain, raw - 4 * plain, left)
 })
 
-// The pole star in points, y up, from the right box ("meet", right-aligned).
+// The pole star in points, y up, from the right box ("meet", right-aligned,
+// and moved left of a side panel).
 function poleNow(): vec2 {
   const k = min(backdrop().x / 420, backdrop().y / 900)
-  const ox = backdrop().x - 420 * k
+  const ox = backdrop().x - 420 * k + eastShift()
   const oy = (backdrop().y - 900 * k) / 2
   return vec2(ox + POLE_X * k, backdrop().y - (oy + POLE_Y * k))
 }
@@ -794,7 +846,7 @@ const cygO: Buffer = buffer({ size: [1, 1], float: 32, filter: 'nearest' }, p =>
   const t = clamp((later - 5.3) / 3.2, 0, 1)
   const orb = vec2(mix(vec2(cx, cy), poleNow(), smoothstep(0, 1, t)))
   const on = w.w * step(5.3, later) * smoothstep(0, 0.15, t) * (1 - smoothstep(0.85, 1, t))
-  return vec4(orb.x, orb.y, on, step(0.5, c.z) * cygTarget().y * cygAppear())
+  return vec4(orb.x, orb.y, on, step(0.5, c.z) * (cygAim.at(vec2(0, 0)).z - 1) * cygAppear())
 })
 
 // The figure's middle, where its stars' lights gather: x, y, how far they
@@ -929,21 +981,37 @@ const edgesNow: Buffer = buffer({ size: [16, 1], float: 32, filter: 'nearest' },
 
 // 1 well inside a figure's closed shapes, 0 outside them. The shapes all lie
 // in one patch of the right box (x 255 to 335, y 275 to 555 of its 420 x
-// 900); only pixels in that patch are tested against their edges.
-function insideFigures(q: vec2): number {
+// 900). The patch is worked out once a frame, with the box in its own place,
+// about a point to a texel, and the picture reads it with one tap where the
+// patch is now: tested against the edges at every pixel the patch could be
+// moved to, it cost a tenth of the whole sky.
+const figMask: Buffer = buffer({ size: [96, 288], float: 16, filter: 'linear' }, p => {
   const k = min(backdrop().x / 420, backdrop().y / 900)
-  const x = (q.x - (backdrop().x - 420 * k)) / k
+  const q = vec2(
+    backdrop().x - 420 * k + (245 + 100 * p.uv.x) * k,
+    backdrop().y - ((backdrop().y - 900 * k) / 2 + (565 - 300 * p.uv.y) * k),
+  )
+  let m = 0
+  for (const f of range(4)) {
+    let far = -1e9
+    for (const e of range(4)) {
+      const t = edgesNow.at(vec2(f * 4 + e, 0))
+      far = max(far, dot(q - vec2(t.x, t.y), vec2(t.z, t.w)))
+    }
+    m = max(m, smoothstep(0.5, -1, far))
+  }
+  return vec4(m, 0, 0, 1)
+})
+
+// The mask at q; `shift` is how far the right group is moved now.
+function insideFigures(q: vec2, shift: number): number {
+  const k = min(backdrop().x / 420, backdrop().y / 900)
+  const x = (q.x - shift - (backdrop().x - 420 * k)) / k
   const y = (backdrop().y - q.y - (backdrop().y - 900 * k) / 2) / k
   let m = 0
   if (x > 245 && x < 345 && y > 265 && y < 565) {
-    for (const f of range(4)) {
-      let far = -1e9
-      for (const e of range(4)) {
-        const t = edgesNow.at(vec2(f * 4 + e, 0))
-        far = max(far, dot(q - vec2(t.x, t.y), vec2(t.z, t.w)))
-      }
-      m = max(m, smoothstep(0.5, -1, far))
-    }
+    const t = figMask.sample(vec2((x - 245) / 100, (565 - y) / 300))
+    m = t.r
   }
   return m
 }
@@ -976,7 +1044,7 @@ function chilseokLight(q: vec2): vec3 {
   const chil = smoothstep(0.05, 0.95, V.chilseok)
   // With Cygnus, as much as Cygnus shows (cygO's w: fading in when its turn
   // comes, in the styles that wait for it; hidden where there is no room).
-  const on = max(cygO.at(vec2(0, 0)).w, chil * cygTarget().y)
+  const on = max(cygO.at(vec2(0, 0)).w, chil * (cygAim.at(vec2(0, 0)).z - 1))
   if (on > 0) {
     const left = cyg.at(vec2(0, 0)).w
     const vega = boxAt(VEGA, left)
@@ -1066,6 +1134,21 @@ function westShift(): number {
   return (cyg.at(vec2(0, 0)).w - a.x) + (a.x - a.y)
 }
 
+// What every pixel needs of the frame, in one texel, so the picture reads it
+// once: the chat band's left and right in points, and how far the left and
+// the right group are moved now. Its second texel keeps the right group's
+// slide between frames: x: the shift as it slides; y: where it is headed;
+// z: 1 once set (a cleared buffer starts over in place).
+const nowBox: Buffer = buffer({ size: [2, 1], float: 32, filter: 'nearest' }, p => {
+  const prev = nowBox.at(vec2(1, 0))
+  const lost = first || prev.z < 0.5
+  const aim = eastAim()
+  const to = lost || abs(aim - prev.y) > 12 || (abs(aim) < 0.5 && abs(prev.y) > 0.5) ? aim : prev.y
+  const slid = lost ? to : mix(prev.x, to, 1 - exp(-dt * 6))
+  const b = band()
+  return p.cell.x < 1 ? vec4(b.x, b.y, westShift(), slid) : vec4(slid, to, 1, 0)
+})
+
 // 1 inside the left group's place in the SVG (its box is 420 x 900, "meet",
 // pinned left), soft at the edges; `shift` moves the place right.
 function westPlace(q: vec2, shift: number): number {
@@ -1081,17 +1164,35 @@ function westPlace(q: vec2, shift: number): number {
   )
 }
 
-// The waiting line's light at q (see `work`): the line, and the star at its end.
-function waitLight(q: vec2): vec3 {
+// 1 inside the right group's place in the SVG (its box is 420 x 900, "meet",
+// pinned right; the figures, the pole star and the gold stars take x 60 to
+// 410, y 95 to 580 of it), soft at the edges; `shift` moves the place.
+function eastPlace(q: vec2, shift: number): number {
+  const k = min(backdrop().x / 420, backdrop().y / 900)
+  const top = (backdrop().y - 900 * k) / 2
+  const x = q.x - shift - (backdrop().x - 420 * k)
+  const y = backdrop().y - q.y - top
+  return (
+    smoothstep(45 * k, 57 * k, x) *
+    (1 - smoothstep(412 * k, 420 * k, x)) *
+    smoothstep(80 * k, 92 * k, y) *
+    (1 - smoothstep(590 * k, 602 * k, y))
+  )
+}
+
+// The waiting line's light at q (see `work`): the line, and the star at its
+// end. `west` and `east` are how far the two groups are moved now.
+function waitLight(q: vec2, west: number, east: number): vec3 {
   const b = breath()
   const s = waitSeg.at(vec2(0, 0))
   let out = vec3(0, 0, 0)
   if (b > 0.002 && s.x > 0.5) {
     const k = min(backdrop().x / 420, backdrop().y / 900)
     const oy = (backdrop().y - 900 * k) / 2
-    // The right box hangs from the window's right edge; the left box from
-    // its left, and its figures move with the sidebar.
-    const ox = mix(backdrop().x - 420 * k, westShift() - 1000 * k, step(1000, s.x))
+    // The right box hangs from the window's right edge, or from a side
+    // panel's left; the left box from the window's left, and its figures
+    // move with the sidebar.
+    const ox = mix(backdrop().x - 420 * k + east, west - 1000 * k, step(1000, s.x))
     const a = vec2(ox + s.x * k, backdrop().y - (oy + s.y * k))
     const c = vec2(ox + s.z * k, backdrop().y - (oy + s.w * k))
     const ab = vec2(c - a)
@@ -1115,11 +1216,13 @@ export default shader({
     cons,
     cygAim,
     cyg,
+    nowBox,
     cygS,
     cygH,
     cygO,
     cygC,
     edgesNow,
+    figMask,
     cygTex,
     picture(p => {
       // The clock's squares in the upper left corner (see `moment`) are not
@@ -1129,17 +1232,34 @@ export default shader({
         seen = vec2(p.uv + vec2(MARK * 2 + 0.004, 0))
       }
       const sharp = scene.sample(seen)
-      const frost = column(p.point.x)
-      const clear = words(p.point.x)
+      const f = nowBox.at(vec2(0, 0))
+      const lane = vec2(f.x, f.y)
+      const frost = column(p.point.x, lane)
+      const clear = words(p.point.x, lane)
 
-      // The left group, moved with the sidebar: wiped where the SVG drew it,
-      // shown where it belongs now. With the sidebar closed nothing moves.
-      const shift = westShift()
+      // The left group, moved with the sidebar, and the right group, moved
+      // clear of a side panel: wiped where the SVG drew them, shown where
+      // they belong now. With nothing open beside the chat nothing moves.
+      // `shift` is how far what shows at this pixel was moved.
+      const west = f.z
+      // (At most four tenths of the window, as `eastAim` has it: said here
+      // again so that the cost of moving it is counted for that much only.)
+      const east = max(f.w, -0.4 * size.x)
+      let shift = 0
       let there = 0
       let was = 0
-      if (abs(shift) >= 1) {
-        there = westPlace(p.point, shift)
+      if (abs(west) >= 1) {
+        there = westPlace(p.point, west)
         was = westPlace(p.point, 0)
+        shift = west
+      }
+      if (abs(east) >= 1) {
+        const here = eastPlace(p.point, east)
+        was = max(was, eastPlace(p.point, 0))
+        if (here > there) {
+          there = here
+          shift = east
+        }
       }
       // Where stars are wiped (behind the chat's words, inside the figures,
       // where the left group was), keep only the smooth sky, so no point
@@ -1151,10 +1271,13 @@ export default shader({
       // stars and lines and leaves ridges (and the Milky Way's shading)
       // where they are. Taking the darkest tap of all wore the ridges away
       // behind the chat, and they no longer met the ridges beside it. The
-      // taps are taken only where something is wiped.
-      const wipe = max(max(clear, insideFigures(p.point)), was)
+      // taps are taken only where something is wiped, and never below the
+      // far ridge's lowest point (700 of the scene's 900, "slice"), where
+      // the picture is all mountain and has no star or line to drop.
+      const inside = insideFigures(p.point, east)
+      const wipe = max(max(clear, inside), was)
       let kept = vec3(sharp.r, sharp.g, sharp.b)
-      if (wipe > 0.001) {
+      if (wipe > 0.001 && p.uv.y > 0.5 - (255 * max(size.x / 1600, size.y / 900)) / size.y) {
         let calm = vec3(kept)
         for (const k of range(3)) {
           const d = vec2(vec2(RING.at(k)) / size * CLEAR)
@@ -1172,9 +1295,11 @@ export default shader({
       let soft = vec3(kept)
       if (there > 0.001) {
         // Only the stars and lines move, not the sky they were drawn on:
-        // what stands out over the sky around it (the darkest of four taps
-        // 9 points off, past any star's glow) is added to the sky that is
-        // here. The Milky Way and the sky's own shading stay where they are.
+        // what stands out over the sky on both sides of it, along one
+        // diagonal or the other (taps 9 points off, past any star's glow),
+        // is added to the sky that is here. The Milky Way and the sky's own
+        // shading stay where they are, and so does a ridge of the mountains:
+        // its edge is as bright as one side of it along both diagonals.
         const src = vec2(p.uv - vec2(shift / size.x, 0))
         const o = vec2(vec2(9, 9) / size)
         const from = scene.sample(src)
@@ -1183,10 +1308,10 @@ export default shader({
         const f3 = scene.sample(src + vec2(o.x, -o.y))
         const f4 = scene.sample(src + vec2(-o.x, o.y))
         const under = vec3(
-          min(min(vec3(f1.r, f1.g, f1.b), vec3(f2.r, f2.g, f2.b)), min(vec3(f3.r, f3.g, f3.b), vec3(f4.r, f4.g, f4.b))),
+          min(max(vec3(f1.r, f1.g, f1.b), vec3(f2.r, f2.g, f2.b)), max(vec3(f3.r, f3.g, f3.b), vec3(f4.r, f4.g, f4.b))),
         )
         const lit = vec3(max(vec3(from.r, from.g, from.b) - under, vec3(0, 0, 0)))
-        soft = vec3(kept + lit * there * (1 - clear))
+        soft = vec3(kept + lit * there * (1 - clear) * (1 - inside))
       }
       // The haze stays in the sky: over the mountains it fades out, so the
       // ridges look the same inside and outside the column.
@@ -1225,7 +1350,7 @@ export default shader({
 
       // A fixed, very faint grain so the dark gradients show no bands.
       const n = (grain(p.pixel) + grain(vec2(p.pixel + vec2(19.19, 7.31))) - 1) / 255
-      const rgb = base + (vec3(0.92, 0.94, 1) * clamp(glow, 0, 1) + silver + cygLight(p.point) + cygOrb(p.point) + waitLight(p.point)) * (1 - clear) + n
+      const rgb = base + (vec3(0.92, 0.94, 1) * clamp(glow, 0, 1) + silver + cygLight(p.point) + cygOrb(p.point) + waitLight(p.point, west, east)) * (1 - clear) + n
       return vec4(rgb, 1)
     }),
   ],
