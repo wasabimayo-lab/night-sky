@@ -23,7 +23,7 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
 ## What you see
 
 - **The night sky**: a charcoal sky with 230 stars that each twinkle to their own rhythm, a faint Milky Way, a mountain ridge and shooting stars. More shooting stars fall while Claude works.
-- **The constellation journey**: each answer Claude finishes links one more star of a real constellation with a line. The stars of every constellation stand in their places from the start, small and dim, and light to their real brightness when a line reaches them (this can be changed: see Styles below). Positions, brightness (apparent magnitude) and color (spectral class) follow the real values. While Claude works, the line that comes next pulses slowly.
+- **The constellation journey**: each answer Claude finishes lights one more star of a real constellation, in its real place. When a constellation's last star lights, its lines draw one after another and fade slowly away, and its stars stay (other styles keep the lines: see Styles below). Positions, brightness (apparent magnitude) and color (spectral class) follow the real values. While Claude works, the star that comes next pulses slowly.
 - **Dreams**: when every constellation of a sky is linked, the pole star flares and a gold star settles beside it. Finished constellations never leave; they stay as the next sky begins.
   - Northern sky: Orion, Cygnus, Cassiopeia, the Big Dipper, Ursa Minor
   - Spring sky: Bootes, Virgo, Leo
@@ -37,9 +37,9 @@ How the constellations show is one of three styles. In each, one task is one sta
 
 | Style | What it looks like |
 | --- | --- |
-| `All stars` (default) | Every star of every constellation stands in its place, dim, from the start. Each task draws one line and lights that star |
+| `All stars` | Every star of every constellation stands in its place, dim, from the start. Each task draws one line and lights that star |
 | `By turn` | A constellation's stars appear, dim, one after another when the constellation before it is finished. After that each task draws one line and lights that star |
-| `Stars only` | Each task lights one star in its place, with no line. When a constellation's last star lights, its lines draw one after another, once, and fade slowly away while the starlight gathers and flies to the pole star. The stars stay |
+| `Stars only` (default) | Each task lights one star in its place, with no line. When a constellation's last star lights, its lines draw one after another, once, and fade slowly away while the starlight gathers and flies to the pole star. The stars stay |
 
 There are two ways to pick one: type the name, as in `/night-sky style stars only`, or open `/night-sky sim`, try the three styles there, and press the save button. The plugin setting `style` holds the same value.
 

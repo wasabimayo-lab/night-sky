@@ -376,7 +376,7 @@ const STYLE_NOTES: Record<Style, string> = {
   turn: "a constellation's stars appear when the one before it is finished; each task links one with a line",
   stars: "each task lights one star and no line; a constellation's lines draw only in the moment it is finished, then fade away",
 }
-let style: Style = 'all'
+let style: Style = 'stars'
 let styleTry: Style | undefined
 
 function styleName(s: Style): string {
@@ -592,7 +592,7 @@ function describe(n: number): string {
 }
 
 export const register: Register = (on, options) => {
-  style = (typeof options.style === 'string' ? STYLES[options.style] : undefined) ?? 'all'
+  style = (typeof options.style === 'string' ? STYLES[options.style] : undefined) ?? 'stars'
 
   on('session.start', async ($, e, next) => {
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
