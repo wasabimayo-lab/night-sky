@@ -1,6 +1,6 @@
 {
   "name": "night-sky",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "A charcoal night sky for the Claude desktop app: twinkling stars, a faint Milky Way, mountains and shooting stars, with real constellations that link one star for every task Claude finishes",
   "author": {
     "name": "wasabimayo",
@@ -12,12 +12,13 @@
     "style": {
       "type": "string",
       "title": "Style",
-      "description": "How the constellations show. 'All stars': every star of every constellation is in the sky, dim, from the start, and each task links one with a line. 'By turn': a constellation's stars appear when the one before it is finished. 'Stars only': each task lights one star and no line; a constellation's lines draw only in the moment it is finished, then fade away.",
+      "description": "How the constellations show. 'All stars': every star of every constellation is in the sky, dim, from the start, and each task links one with a line. 'By turn': a constellation's stars appear when the one before it is finished. 'Stars only': each task lights one star and no line; a constellation's lines draw only in the moment it is finished, then fade away. 'Simple': as 'Stars only', with the bright stars drawn smaller, the constellations stay in one place whatever opens beside the chat, and the stars show behind the chat too.",
       "default": "Stars only",
       "options": [
         "All stars",
         "By turn",
-        "Stars only"
+        "Stars only",
+        "Simple"
       ]
     }
   }

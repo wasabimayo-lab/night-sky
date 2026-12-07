@@ -81,3 +81,12 @@ test("with no style set, the sky is drawn in 'Stars only'", async ($, on) => {
   expect(source).toContain('class="jck"')
   expect(source).not.toContain('class="jl')
 })
+
+test("the 'Simple' setting is the one the sky is drawn in", { options: { style: 'Simple' } }, async ($, on) => {
+  const { values, source } = await afterOneTask($, on, { tasks: 12, skies: 2, sign: { key: 'Sagittarius 2026', lit: 8 } })
+
+  expect(values.cygMode).toBe(14)
+  expect(values.cygLit).toBe(6)
+  expect(source).toContain('class="jck"')
+  expect(source).not.toContain('class="jl')
+})

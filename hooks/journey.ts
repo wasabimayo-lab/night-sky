@@ -39,10 +39,22 @@
 //            lines draw one after another, once, its stars' lights gather
 //            and leave for the pole star as in the other styles, and the
 //            lines fade slowly away meanwhile: its stars stay, with no line
+//   'simple' as 'stars', with the bright stars drawn smaller, and every
+//            figure kept in one place: the shader does not move them when
+//            the sidebar or a side panel opens, and clears no band behind
+//            the chat
 
 import { LEO, VIRGO, type Sign, type SkyStar, type Spectral } from './zodiac'
 
-export type Style = 'all' | 'turn' | 'stars'
+export type Style = 'all' | 'turn' | 'stars' | 'simple'
+
+/** The styles that light a star with no line ('stars', and 'simple', which is 'stars' kept plain). */
+function plainOf(style: Style): boolean {
+  return style === 'stars' || style === 'simple'
+}
+
+// Stars drawn smaller, in the 'simple' style: set by `journey` as it draws.
+let small = false
 
 type Star = { x: number; y: number; mag: number; spec: Spectral }
 type Pt = { x: number; y: number }
@@ -277,13 +289,14 @@ function isShown(name: string): boolean {
  * it), 1 waiting, in progress or whole, 2 finished in the sky in progress (it
  * plays its finishing moment when the scene carries the clock), 3 as 1 while
  * the task in hand links another figure (`held`: its next line keeps still);
- * plus 4 in the 'stars' style, where the shader shows no unlit star and no
- * line until the figure is whole.
+ * plus 4 in the 'stars' and 'simple' styles, where the shader shows no unlit
+ * star and no line until the figure is whole; and plus 8 more in the
+ * 'simple' style, where its stars are smaller and it stays in one place.
  */
 export function cygnus(tasks: number, style: Style = 'all', held = false): { cygMode: number; cygLit: number } {
   const p = progress(tasks)
   const whole = FIGURES[CYGNUS]!.stars.length
-  const plain = style === 'stars' ? 4 : 0
+  const plain = (plainOf(style) ? 4 : 0) + (style === 'simple' ? 8 : 0)
   const shown = (held ? 3 : 1) + plain
   if (p.dreams >= 1) {
     return { cygMode: shown, cygLit: whole }
@@ -321,7 +334,7 @@ export function waitSegment(
   }
   const to = cur.pts[p.stars]!
   const shift = cur.fig.west ? 1000 : 0
-  if (style === 'stars') {
+  if (plainOf(style)) {
     return { waitAX: to.x + shift, waitAY: to.y, waitBX: to.x + shift, waitBY: to.y }
   }
   if (p.stars < 1) {
@@ -444,24 +457,31 @@ function shine(mag: number): number {
  * spectral class its color. `lit`: part of the figure so far; `waiting`: a
  * dimmer star whose turn has not come.
  */
+//
+// In the 'simple' style (`small`) the bright stars grow about a quarter as
+// much with their brightness, and their halos are small and faint: the
+// faintest stars look as they do in the other styles, and a brighter star
+// shows more by its light than by its size.
 function star(s: Star, how: 'lit' | 'waiting', cls = ''): string {
   const t = shine(s.mag)
   const scale = how === 'lit' ? 1 : 0.8
   const dim = how === 'lit' ? 1 : 0.5
-  const r = (0.95 + 1.8 * t ** 1.3) * scale
+  const r = (small ? 0.85 + 0.5 * t ** 1.3 : 0.95 + 1.8 * t ** 1.3) * scale
   const op = Math.min(1, 0.6 + 0.5 * t) * dim
   const c = COLOR[s.spec]
+  const glow = small ? 2.5 + 3 * (t - 0.55) : 5 + 9 * (t - 0.55)
+  const glowOp = ((0.5 * (t - 0.55)) / 0.45 + 0.25) * (small ? 0.5 : 1)
   const halo =
     how === 'lit' && t > 0.55
-      ? `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(5 + 9 * (t - 0.55))}" fill="url(#glow${s.spec})" opacity="${((0.5 * (t - 0.55)) / 0.45 + 0.25).toFixed(2)}"/>`
+      ? `<circle cx="${f(s.x)}" cy="${f(s.y)}" r="${f(glow)}" fill="url(#glow${s.spec})" opacity="${glowOp.toFixed(2)}"/>`
       : ''
   return `${halo}<circle${cls} cx="${f(s.x)}" cy="${f(s.y)}" r="${r.toFixed(2)}" fill="${c}" opacity="${op.toFixed(2)}"/>`
 }
 
 function pole(at: Pt, level: number, cls = ''): string {
-  const core = 1.5 + 1.3 * level
-  const halo = 9 + 11 * level
-  const spike = 5 + 9 * level
+  const core = small ? 1 + 0.4 * level : 1.5 + 1.3 * level
+  const halo = small ? 4 + 4 * level : 9 + 11 * level
+  const spike = small ? 2.5 + 3 * level : 5 + 9 * level
   return `<g transform="translate(${f(at.x)} ${f(at.y)})"><g class="${cls}">
 <circle r="${f(halo)}" fill="url(#poleglow)" opacity="${(0.35 + 0.45 * level).toFixed(2)}"/>
 <path d="M0 ${f(-spike)}V${f(spike)}M${f(-spike)} 0H${f(spike)}" stroke="#eef0f4" stroke-width="0.45" opacity="${(0.18 + 0.27 * level).toFixed(2)}"/>
@@ -471,8 +491,8 @@ function pole(at: Pt, level: number, cls = ''): string {
 
 function gold(at: Pt, cls = 'gold'): string {
   return `<g transform="translate(${f(at.x)} ${f(at.y)})"><g class="${cls}">
-<circle r="9" fill="url(#goldglow)" opacity="0.55"/>
-<circle r="1.9" fill="#e8c77e"/>
+<circle r="${small ? 4 : 9}" fill="url(#goldglow)" opacity="0.55"/>
+<circle r="${small ? 1.2 : 1.9}" fill="#e8c77e"/>
 </g></g>`
 }
 
@@ -632,12 +652,12 @@ export function monthSegment(
   lit: number,
   style: Style = 'all',
 ): { waitAX: number; waitAY: number; waitBX: number; waitBY: number } {
-  if (lit < 0 || lit >= sign.stars.length || (lit < 1 && style !== 'stars')) {
+  if (lit < 0 || lit >= sign.stars.length || (lit < 1 && !plainOf(style))) {
     return { waitAX: 0, waitAY: 0, waitBX: 0, waitBY: 0 }
   }
   const pts = monthPts(sign)
   const to = pts[lit]!
-  const from = style === 'stars' ? to : pts[sign.from[lit]!]!
+  const from = plainOf(style) ? to : pts[sign.from[lit]!]!
   return { waitAX: from.x + 1000, waitAY: from.y, waitBX: to.x + 1000, waitBY: to.y }
 }
 
@@ -666,7 +686,7 @@ function monthly(
     west: true,
   }
   const n = Math.max(0, Math.min(pts.length, Math.floor(lit)))
-  const plain = style === 'stars'
+  const plain = plainOf(style)
   if (!fresh || n < 1) {
     // At rest. In the 'stars' style only its lit stars show, and no line.
     return { svg: figure(fig, pts, n, plain ? { linesTo: 0, bare: true } : {}) }
@@ -733,7 +753,8 @@ export function journey(
   style: Style = 'all',
 ): { css: string; right: string; west: string; top: string; defs: string } {
   const p = progress(all ? TOTAL : tasks)
-  const plain = style === 'stars'
+  const plain = plainOf(style)
+  small = style === 'simple'
   const css: string[] = [
     '.gold { animation: goldbreath 9s ease-in-out infinite; }',
     '@keyframes goldbreath { 0%, 100% { opacity: 1; } 50% { opacity: 0.82; } }',

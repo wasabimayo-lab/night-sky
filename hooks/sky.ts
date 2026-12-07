@@ -179,10 +179,16 @@ const chatBox: Buffer = buffer({ size: [1, 1], float: 32, filter: 'nearest' }, p
 })
 
 // The chat box's left and right in points, as the band follows them.
+//
+// In the 'simple' style there is no band: it is put far off the window's
+// left, where `column` and `words` are 0 at every pixel. The sky behind the
+// chat is then as it is everywhere else, stars and all, with no haze over
+// it, and nothing in the picture depends on where the chat is.
 function band(): vec2 {
   const c = chat()
   const half = (c.y - c.x) / 2
-  return vec2((c.w - half) * size.x, (c.w + half) * size.x)
+  const none = fixedStyle()
+  return vec2(mix((c.w - half) * size.x, -10000, none), mix((c.w + half) * size.x, -10000, none))
 }
 
 function chat(): vec4 {
@@ -241,7 +247,7 @@ function chatOff(): number {
 // How far the right group is to stand from its place: 0, or less (to the left).
 function eastAim(): number {
   const off = chatOff()
-  return off < -LEAN ? max(2 * off, -0.4 * size.x) : 0
+  return off < -LEAN ? max(2 * off, -0.4 * size.x) * (1 - fixedStyle()) : 0
 }
 
 // How far it is moved now, as it slides there (kept in `nowBox`, below).
@@ -575,8 +581,9 @@ const V = values({
   cygLit: [0, 6],
   // journey.ts, `cygnus`: 0 hidden, 1 shown, 2 finished in this sky, 3 shown
   // while the task in hand links another figure (its next line does not
-  // pulse); plus 4 in the 'stars' style: no unlit star, lines in the finishing moment alone.
-  cygMode: [0, 7],
+  // pulse); plus 4 in the 'stars' style: no unlit star, lines in the finishing moment alone;
+  // plus 8 more in the 'simple' style: smaller stars, and nothing moves with the sidebar or a panel.
+  cygMode: [0, 15],
   // The line the task in hand will draw: from, to, in the right box's
   // coordinates, or the left box's plus 1000 (journey.ts, waitSegment).
   // All zeros when there is none.
@@ -589,6 +596,13 @@ const V = values({
   // 1 while Claude works: the line this task will draw pulses.
   working: [0, 1],
 })
+
+// 1 in the 'simple' style (journey.ts): the bright stars are smaller,
+// neither group moves when the sidebar or a side panel opens, and there is
+// no band behind the chat.
+function fixedStyle(): number {
+  return step(7.5, V.cygMode)
+}
 
 // The pole star in the right box, as journey.ts places it (POLE).
 const POLE_X = 330
@@ -677,9 +691,11 @@ function cygHome(): number {
 function cygTarget(): vec2 {
   const colL = chat().x * size.x - MARGIN - FEATHER * 0.6
   const colR = chat().y * size.x + MARGIN + FEATHER * 0.6
-  const follow = step(LEAN, chatOff())
+  const follow = step(LEAN, chatOff()) * (1 - fixedStyle())
   const free = mix(colL, size.x - colR, follow)
-  return vec2(mix(cygHome(), colL - free / 2 - 150 * leftScale(), follow), smoothstep(100, 150, free))
+  // (In the 'simple' style Cygnus always shows, as the rest of the sky does
+  // there, behind the chat too.)
+  return vec2(mix(cygHome(), colL - free / 2 - 150 * leftScale(), follow), max(smoothstep(100, 150, free), fixedStyle()))
 }
 
 // Where Cygnus is headed. x: the box's left edge; y: the same with the chat
@@ -713,7 +729,8 @@ const cyg: Buffer = buffer({ size: [1, 1], float: 32, filter: 'nearest' }, p => 
   const lost = first || prev.y < 0.5
   const aim = cygAim.at(vec2(0, 0))
   const left = lost || aim.w > 0.5 ? aim.x : mix(prev.w, aim.x, 1 - exp(-dt * 6))
-  const raw = floor(V.cygMode + 0.5)
+  const all = floor(V.cygMode + 0.5)
+  const raw = all - 8 * step(7.5, all)
   const plain = step(3.5, raw)
   return vec4(floor(V.cygLit + 0.5), 1 + plain, raw - 4 * plain, left)
 })
@@ -778,7 +795,10 @@ const cygS: Buffer = buffer({ size: [6, 1], float: 32, filter: 'nearest' }, p =>
   // hand will light breathes in its place while Claude works.
   const next = plain * step(abs(i - c.x), 0.1) * (1 - w.y) * step(0.5, c.z) * step(c.z, 2.5) * breath() * 0.85
   const at = cygAt(i, c.w)
-  return vec4(at.x, at.y, s.z * mix(0.8, 1, shown), s.w * max(mix(0.5 * (1 - plain), 1, shown), next))
+  // In the 'simple' style a star grows about a quarter as much with its
+  // brightness, as journey.ts draws the others there.
+  const rad = mix(s.z, 0.85 + (s.z - 0.95) * 0.28, fixedStyle())
+  return vec4(at.x, at.y, rad * mix(0.8, 1, shown), s.w * max(mix(0.5 * (1 - plain), 1, shown), next))
 })
 
 // Per star: its halo, its line's strength (0 for the first star), and the
@@ -885,7 +905,7 @@ function cygFigure(q: vec2): vec3 {
       const col = vec3(CYG_COLOR.at(i))
       const d = length(q - vec2(s.x, s.y))
       const core = smoothstep(s.z + 0.6, s.z - 0.4, d) * s.w
-      const soft = smoothstep(9, 0, d)
+      const soft = smoothstep(mix(9, 5, fixedStyle()), 0, d)
       out = vec3(out + col * (core + soft * soft * h.x))
       const from = cygS.at(vec2(CYG_FROM.at(i), 0))
       const dist = toSegment(q, vec2(from.x, from.y), vec2(h.z, h.w))
@@ -1055,12 +1075,14 @@ function chilseokLight(q: vec2): vec3 {
       const dv = length(q - vega)
       const da = length(q - altair)
       // A star is a point: brighter means a little larger, not a disc.
-      const hv = smoothstep(5 + 6 * chil, 0, dv)
-      const ha = smoothstep(4 + 5 * chil, 0, da)
+      // Smaller in the 'simple' style, as the other bright stars are there.
+      const sk = mix(1, 0.65, fixedStyle())
+      const hv = smoothstep((5 + 6 * chil) * sk, 0, dv)
+      const ha = smoothstep((4 + 5 * chil) * sk, 0, da)
       out = vec3(
         out +
-          vec3(0.82, 0.86, 1) * (smoothstep(2.3 + 0.7 * chil, 1.4 + 0.6 * chil, dv) + hv * hv * (0.12 + 0.2 * chil)) +
-          vec3(0.88, 0.91, 1) * (smoothstep(2 + 0.6 * chil, 1.2 + 0.5 * chil, da) * 0.95 + ha * ha * (0.08 + 0.16 * chil)),
+          vec3(0.82, 0.86, 1) * (smoothstep((2.3 + 0.7 * chil) * sk, (1.4 + 0.6 * chil) * sk, dv) + hv * hv * (0.12 + 0.2 * chil)) +
+          vec3(0.88, 0.91, 1) * (smoothstep((2 + 0.6 * chil) * sk, (1.2 + 0.5 * chil) * sk, da) * 0.95 + ha * ha * (0.08 + 0.16 * chil)),
       )
       // The bridge: an arc bowing west across the Milky Way, its small
       // lights twinkling slowly, each in its own time.
@@ -1198,7 +1220,9 @@ function waitLight(q: vec2, west: number, east: number): vec3 {
     const ab = vec2(c - a)
     const t = clamp(dot(q - a, ab) / max(dot(ab, ab), 0.001), 0, 1)
     const line = smoothstep(1.1, 0.3, length(q - (a + ab * t)))
-    const star = smoothstep(2.4 * k + 0.6, 2.4 * k - 0.4, length(q - c))
+    // The star the task in hand will light: smaller in the 'simple' style.
+    const sr = mix(2.4, 1.4, fixedStyle()) * k
+    const star = smoothstep(sr + 0.6, sr - 0.4, length(q - c))
     out = vec3(vec3(0.875, 0.9, 0.94) * (b * max(line, star)))
   }
   return out

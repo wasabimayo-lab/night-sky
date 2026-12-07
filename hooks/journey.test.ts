@@ -102,6 +102,33 @@ test("in the 'stars' style lines show only in a figure's finishing moment", () =
   expect(month(archer.stars.length, true).west).toContain('jmerge')
 })
 
+test("the 'simple' style is 'stars' with smaller bright stars, kept in place", () => {
+  const radii = (svg: string) => [...svg.matchAll(/<circle(?: class="[^"]*")? cx="[^"]*" cy="[^"]*" r="([0-9.]+)"/g)].map(m => Number(m[1]))
+  const lines = (svg: string) => count(svg, '<line')
+  for (const tasks of [3, 16, 40]) {
+    const stars = journey(tasks, undefined, false, undefined, 'stars').right
+    const simple = journey(tasks, undefined, false, undefined, 'simple').right
+    // The same stars and lines (none at rest), drawn smaller.
+    expect(radii(simple).length).toBe(radii(stars).length)
+    expect(lines(simple)).toBe(lines(stars))
+    expect(Math.max(...radii(simple))).toBeLessThan(Math.max(...radii(stars)))
+  }
+  // The smallest stars stay about as they are.
+  const faint = (style: 'stars' | 'simple') => Math.min(...radii(journey(55, undefined, false, undefined, style).right))
+  expect(Math.abs(faint('simple') - faint('stars'))).toBeLessThan(0.15)
+  // A finished figure's moment plays as in 'stars'.
+  const whole = journey(7, 'complete', false, undefined, 'simple')
+  expect(count(whole.right, '<g class="jfade">')).toBe(1)
+  // Drawing in 'simple' leaves the next drawing in another style as it was.
+  expect(journey(16, undefined, false, undefined, 'stars').right).toBe(journey(16, undefined, false, undefined, 'stars').right)
+  // Cygnus, for the shader: 8 more than in 'stars' (smaller, and kept in place).
+  expect(cygnus(0, 'simple')).toEqual({ cygMode: 12, cygLit: 0 })
+  expect(cygnus(9, 'simple', true)).toEqual({ cygMode: 15, cygLit: 2 })
+  expect(cygnus(13, 'simple')).toEqual({ cygMode: 14, cygLit: 6 })
+  const next = waitSegment(1, 'simple')
+  expect([next.waitAX, next.waitAY]).toEqual([next.waitBX, next.waitBY])
+})
+
 // This month's constellation is linked a star a task, like the journey's own.
 test("this month's constellation shows as far as it has been linked", () => {
   const lines = (lit: number, fresh = false) => count(journey(0, undefined, false, { chart: archer, lit, fresh }).west, '<line')

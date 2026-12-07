@@ -96,7 +96,9 @@ function twinkleCss(at: number): string {
 
 // sky.ts keeps a copy of the brighter stars below (STARS) for the
 // constellation lines: change the seed, count or layout here and regenerate it.
-function stars(): string {
+// `small`, for the 'Simple' style: the larger ones are drawn smaller, in the
+// same places.
+function stars(small = false): string {
   const r = rng(7)
   const out: string[] = []
   const count = 230
@@ -105,7 +107,7 @@ function stars(): string {
     const y = r() * H * 0.78
     const big = r()
     // Most stars tiny and dim, a few larger and brighter.
-    const radius = big > 0.97 ? 1.7 : big > 0.88 ? 1.15 : big > 0.6 ? 0.8 : 0.55
+    const radius = big > 0.97 ? (small ? 1.1 : 1.7) : big > 0.88 ? (small ? 0.9 : 1.15) : big > 0.6 ? 0.8 : 0.55
     // Stars behind the chat column are dimmer, so text reads easily there.
     const fromMid = Math.abs(x / W - 0.5)
     const calm = 0.7 + 0.3 * Math.min(1, Math.max(0, (fromMid - 0.14) / 0.12))
@@ -262,6 +264,7 @@ const SHOWER_CYCLE = 30
 const KIND_CSS = kindCss(CYCLE, 'k') + '\n' + kindCss(SHOWER_CYCLE, 'ks')
 
 const STARS = stars()
+const STARS_SMALL = stars(true)
 
 function scene(
   busy: boolean,
@@ -342,7 +345,7 @@ ${j.defs}
 <ellipse cx="-260" cy="18" rx="240" ry="34" fill="url(#lane)"/>
 <ellipse cx="260" cy="-14" rx="200" ry="26" fill="url(#lane)"/>
 </g>
-${STARS}
+${style === 'simple' ? STARS_SMALL : STARS}
 ${falling}
 <!-- mountains -->
 <rect x="0" y="560" width="${W}" height="200" fill="url(#haze)"/>
@@ -369,12 +372,13 @@ let busy = false
 // How the journey shows (journey.ts, Style): the manifest's `style` setting,
 // whose values are these names. `styleTry` is another the simulator shows
 // for a look, saving nothing.
-const STYLES: Record<string, Style> = { 'All stars': 'all', 'By turn': 'turn', 'Stars only': 'stars' }
+const STYLES: Record<string, Style> = { 'All stars': 'all', 'By turn': 'turn', 'Stars only': 'stars', Simple: 'simple' }
 const STYLE_NAMES = Object.keys(STYLES)
 const STYLE_NOTES: Record<Style, string> = {
   all: 'every star of every constellation is in the sky, dim, from the start; each task links one with a line',
   turn: "a constellation's stars appear when the one before it is finished; each task links one with a line",
   stars: "each task lights one star and no line; a constellation's lines draw only in the moment it is finished, then fade away",
+  simple: "as 'Stars only', with the bright stars drawn smaller, every constellation kept in one place when the sidebar or a side panel opens, and the stars left to show behind the chat",
 }
 let style: Style = 'stars'
 let styleTry: Style | undefined
@@ -390,7 +394,7 @@ function styleCalled(given: string): Style | undefined {
     return undefined
   }
   const squeezed = (name: string) => name.replace(/\s+/g, '').toLowerCase()
-  const ids: Style[] = ['all', 'turn', 'stars']
+  const ids: Style[] = ['all', 'turn', 'stars', 'simple']
   const exact = STYLE_NAMES.find(name => squeezed(name) === bare)
   if (exact !== undefined) {
     return STYLES[exact]
@@ -529,7 +533,7 @@ const ALL_MS = 30000
 // three seconds more.
 const REPLAY_MS: Record<JourneyEvent, number> = { link: 5000, complete: 11500, dream: 13000 }
 function replayMs(kind: JourneyEvent, look: Style): number {
-  const more = kind === 'link' ? 0 : look === 'stars' ? 3000 : look === 'turn' && kind === 'dream' ? 1000 : 0
+  const more = kind === 'link' ? 0 : look === 'stars' || look === 'simple' ? 3000 : look === 'turn' && kind === 'dream' ? 1000 : 0
   return REPLAY_MS[kind] + more
 }
 const REPLAY_EMPTY_MS = 3000

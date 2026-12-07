@@ -33,23 +33,24 @@ In the desktop app: click + next to the prompt box, then Plugins, Add marketplac
 
 ## Styles
 
-How the constellations show is one of three styles. In each, one task is one star, and a finished constellation's starlight gathers at its middle and flies to the pole star, which brightens. Changing the style keeps the stars linked so far.
+How the constellations show is one of four styles. In each, one task is one star, and a finished constellation's starlight gathers at its middle and flies to the pole star, which brightens. Changing the style keeps the stars linked so far.
 
 | Style | What it looks like |
 | --- | --- |
 | `All stars` | Every star of every constellation stands in its place, dim, from the start. Each task draws one line and lights that star |
 | `By turn` | A constellation's stars appear, dim, one after another when the constellation before it is finished. After that each task draws one line and lights that star |
 | `Stars only` (default) | Each task lights one star in its place, with no line. When a constellation's last star lights, its lines draw one after another, once, and fade slowly away while the starlight gathers and flies to the pole star. The stars stay |
+| `Simple` | As `Stars only`, with the bright stars drawn smaller, and every constellation stays in one place: nothing moves when the sidebar or a side panel opens. There is no hazy band behind the chat either: the stars show behind it as they do everywhere else |
 
-There are two ways to pick one: type the name, as in `/night-sky style stars only`, or open `/night-sky sim`, try the three styles there, and press the save button. The plugin setting `style` holds the same value.
+There are two ways to pick one: type the name, as in `/night-sky style stars only`, or open `/night-sky sim`, try the styles there, and press the save button. The plugin setting `style` holds the same value.
 
 ## Commands
 
 | Type | What it does |
 | --- | --- |
 | `/night-sky` | Tells the progress so far and what is special about tonight |
-| `/night-sky style [name]` | Tells the style, or with a name changes to it (`All stars`, `By turn`, `Stars only`) |
-| `/night-sky sim` | Opens the simulator panel: buttons link stars one at a time or step back, play a finished constellation's or a dream's moment when you like, and try the three styles without saving |
+| `/night-sky style [name]` | Tells the style, or with a name changes to it (`All stars`, `By turn`, `Stars only`, `Simple`) |
+| `/night-sky sim` | Opens the simulator panel: buttons link stars one at a time or step back, play a finished constellation's or a dream's moment when you like, and try the styles without saving |
 | `/night-sky preview work` | The sky as while Claude works, for about a minute |
 | `/night-sky preview journey` | From an empty sky to the end, every task's moment in order (a star linked, a constellation finished, a dream reached); about 6 minutes, and `/night-sky` stops it |
 | `/night-sky preview all` | The sky with every constellation linked, just before the last dream |
@@ -65,8 +66,8 @@ A preview does not change the saved progress.
 ## Good to know
 
 - **Every chat shares the progress.** Whichever chat a task finishes in, a star is linked in the same sky (or in the month's constellation while that is being linked), and other chats show it within 30 seconds, or when their next task starts. A star's moment plays only in the chat whose task it was. When tasks in two chats finish at almost the same instant, one star may go uncounted.
-- The constellations on the left follow the chat when the sidebar opens or closes. They stay where they last were while the app does not tell where the chat column is: from when Claude's answer ends with a question box with buttons until you send the next message. Just after entering a chat (2 to 3 seconds) and just after the app starts (about 20 seconds) the place is not known yet, so they are placed as if the sidebar were open and move once it is known.
-- When a side panel opens on the right, the chat moves left, and the constellations on the right move left by twice as far, which is the panel's width; the ones on the left stay where they are. When the sidebar opens, the chat moves right, and the ones on the left follow it; the ones on the right stay. The app does not tell a theme where the panel or the sidebar is, so this is all worked out from where the chat is: with the sidebar and a panel both open, the right group moves the sidebar's width too little, and that much of it lies under the panel. Where the room beside the chat is too narrow for a group, part of it lies behind the chat.
+- The constellations on the left follow the chat when the sidebar opens or closes (in every style but `Simple`). They stay where they last were while the app does not tell where the chat column is: from when Claude's answer ends with a question box with buttons until you send the next message. Just after entering a chat (2 to 3 seconds) and just after the app starts (about 20 seconds) the place is not known yet, so they are placed as if the sidebar were open and move once it is known.
+- When a side panel opens on the right (in every style but `Simple`), the chat moves left, and the constellations on the right move left by twice as far, which is the panel's width; the ones on the left stay where they are. When the sidebar opens, the chat moves right, and the ones on the left follow it; the ones on the right stay. The app does not tell a theme where the panel or the sidebar is, so this is all worked out from where the chat is: with the sidebar and a panel both open, the right group moves the sidebar's width too little, and that much of it lies under the panel. Where the room beside the chat is too narrow for a group, part of it lies behind the chat.
 - The background is drawn on the GPU at 30 frames a second. On a weak GPU the app draws it a little less sharp.
 - The theme is made for a dark background.
 
